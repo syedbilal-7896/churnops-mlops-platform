@@ -17,3 +17,5 @@ CI assurance on 4533da0 found 53 high Debian package findings across 16 distinct
 The API lock contains neither LightGBM nor Pillow. The dashboard still requires Pillow via Streamlit. Matplotlib also requires Pillow in development. A different classifier would invalidate the frozen study and would not repair the original benchmark. Keep the research lock visible to scanners. No dashboard or training dependencies may enter the API image.
 
 At cce644b Alpine package updates cleared the four high API entries. The API and dashboard inherited pip 25.0.1 with available fixes, so both builds now install pip 26.3.1. The dashboard Debian inventory retained 53 high package findings with no listed fix. Do not deploy any service until integrated assurance passes. See issue #6 for current job links.
+
+The pip upgrade removed the six direct installer findings but exposed three more in the bundled pkg_resources implementation (setuptools 70.3.0). Both runtime builds now remove the entire installer after installation and dependency checks. Runtime upgrades must rebuild the image. Verify removal and rescan the final filesystems.
