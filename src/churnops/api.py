@@ -1,6 +1,7 @@
 """Small CPU-only logistic inference service. One immutable artifact per startup."""
 
 import hashlib
+import json
 import logging
 import math
 import os
@@ -23,8 +24,48 @@ from prometheus_client import (
     generate_latest,
 )
 from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, model_validator
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 log = logging.getLogger("churnops.api")
+
+
+MAX_BYTES = 64 * 1024
+
+
+class BodyLimit:
+    """Count actual ASGI bytes even when the sender omits Content-Length."""
+
+    def __init__(self, app: ASGIApp):
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http" or scope["method"] != "POST":
+            await self.app(scope, receive, send)
+            return
+        request = Request(scope)
+        size = request.headers.get("content-length")
+        if size is not None:
+            if not size.isdecimal() or len(size) > 10:
+                await JSONResponse({"detail": "Invalid length"}, status_code=400)(
+                    scope, receive, send
+                )
+                return
+            if int(size) > MAX_BYTES:
+                await JSONResponse({"detail": "Payload too large"}, status_code=413)(
+                    scope, receive, send
+                )
+                return
+        total = 0
+
+        async def bounded() -> Message:
+            nonlocal total
+            message = await receive()
+            total += len(message.get("body", b""))
+            if total > MAX_BYTES:
+                raise HTTPException(413, "Payload too large")
+            return message
+
+        await self.app(scope, bounded, send)
 
 
 class Customer(BaseModel):
@@ -106,10 +147,29 @@ def read_model(path: Path) -> dict | None:
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title="ChurnOps", version="0.1.0")
-    model = read_model(Path(os.getenv("CHURNOPS_MODEL", "artifacts/model.json")))
+    mode = os.getenv("CHURNOPS_MODE", "local")
     key = os.getenv("CHURNOPS_API_KEY")
+    if mode not in {"local", "protected"}:
+        raise ValueError("Invalid CHURNOPS_MODE")
+    if mode == "protected" and (
+        len((key or "").strip()) < 32
+        or not os.getenv("CHURNOPS_SHA256")
+        or os.getenv("CHURNOPS_THRESHOLD")
+    ):
+        raise ValueError(
+            "Protected mode requires an API key, pinned digest and original threshold"
+        )
+    app = FastAPI(
+        title="ChurnOps",
+        version="0.2.0",
+        openapi_url="/openapi.json" if mode == "local" else None,
+        redirect_slashes=False,
+    )
+    app.add_middleware(BodyLimit)
+    model = read_model(Path(os.getenv("CHURNOPS_MODEL", "artifacts/model.json")))
     limit = int(os.getenv("CHURNOPS_RPM", "120"))
+    if not 1 <= limit <= 100000:
+        raise ValueError("CHURNOPS_RPM outside 1–100000")
     window: deque[float] = deque()
     registry = CollectorRegistry()
     calls = Counter(
@@ -129,18 +189,38 @@ def create_app() -> FastAPI:
     async def observe(request: Request, call_next: Any):
         start = time.monotonic()
         rid = uuid4().hex
-        response = await call_next(request)
+        try:
+            response = await call_next(request)
+        except Exception as exc:  # noqa: BLE001 - redact all uncaught request errors at the HTTP boundary
+            # Never log exceptions containing a request body or model arguments.
+            log.error(
+                json.dumps(
+                    {
+                        "event": "internal_error",
+                        "error_type": type(exc).__name__,
+                        "request_id": rid,
+                    }
+                )
+            )
+            response = JSONResponse(
+                {"detail": "Internal service error"}, status_code=500
+            )
         route = getattr(request.scope.get("route"), "path", "unknown")
         elapsed = time.monotonic() - start
         calls.labels(route, response.status_code).inc()
         timer.labels(route).observe(elapsed)
         response.headers["X-Request-ID"] = rid
+        response.headers["Cache-Control"] = "no-store"
+        response.headers["X-Content-Type-Options"] = "nosniff"
         log.info(
-            "request_id=%s route=%s status=%s seconds=%.6f",
-            rid,
-            route,
-            response.status_code,
-            elapsed,
+            json.dumps(
+                {
+                    "request_id": rid,
+                    "route": route,
+                    "status": response.status_code,
+                    "seconds": round(elapsed, 6),
+                }
+            )
         )
         return response
 
@@ -154,9 +234,13 @@ def create_app() -> FastAPI:
         )
 
     async def authorize(
+        request: Request,
         token: str | None = Depends(APIKeyHeader(name="X-API-Key", auto_error=False)),
     ):
-        if key and not secrets.compare_digest(key.encode(), (token or "").encode()):
+        if key and (
+            len(request.headers.getlist("x-api-key")) != 1
+            or not secrets.compare_digest(key.encode(), (token or "").encode())
+        ):
             raise HTTPException(401, "Invalid API key")
 
     async def guard(_: None = Depends(authorize)):
@@ -164,7 +248,11 @@ def create_app() -> FastAPI:
         while window and now - window[0] >= 60:
             window.popleft()
         if len(window) >= limit:
-            raise HTTPException(429, "Rate limit reached")
+            raise HTTPException(
+                429,
+                "Rate limit reached",
+                headers={"Retry-After": str(max(1, math.ceil(60 - now + window[0])))},
+            )
         window.append(now)
 
     def available() -> dict:
@@ -179,7 +267,10 @@ def create_app() -> FastAPI:
 
     @app.get("/")
     async def index():
-        return {"service": "ChurnOps", "docs": "/docs"}
+        return {
+            "service": "ChurnOps",
+            "docs": app.docs_url if app.openapi_url else None,
+        }
 
     @app.get("/health")
     async def health():
@@ -192,7 +283,11 @@ def create_app() -> FastAPI:
 
     @app.get("/version")
     async def version():
-        return {"api": app.version, "model": available()["version"]}
+        return {
+            "api": app.version,
+            "model": available()["version"],
+            "threshold": available()["threshold"],
+        }
 
     @app.get("/metrics", dependencies=[Depends(authorize)])
     async def metrics():

@@ -6,7 +6,7 @@ from pathlib import Path
 
 
 def review(cohort: Path, history: Path, cutoff: date, today: date) -> str:
-    """Require a reviewed history of pseudonymous IDs and matured binary outcomes."""
+    """Legacy count-only screen for compatibility. Never authorize prospective use."""
     known = set(history.read_text().splitlines())
     if not known or "" in known:
         raise ValueError("Require a populated history")
@@ -38,3 +38,94 @@ def review(cohort: Path, history: Path, cutoff: date, today: date) -> str:
     if len(seen) < 200 or min(events, len(seen) - events) < 30:
         return "blocked: insufficient evidence"
     return "review required: eligible for cohort audit"
+
+
+def prospective(
+    cohort: Path, history: Path, cutoff: date, today: date, attestation: Path
+) -> str:
+    """Check independently reviewed metadata before allowing a human audit."""
+    import calendar
+    import hashlib
+    import io
+    import json
+    import re
+
+    def unique(pairs):
+        if len(pairs) != len(dict(pairs)):
+            raise ValueError("Ambiguous manifest")
+        return dict(pairs)
+
+    try:
+        raw = cohort.read_bytes()
+        previous = history.read_bytes()
+        meta = json.loads(
+            attestation.read_text(encoding="utf-8"), object_pairs_hook=unique
+        )
+        digest = hashlib.sha256(raw).hexdigest()
+        if (
+            not isinstance(meta, dict)
+            or set(meta)
+            != {
+                "approved_for_review",
+                "cohort_sha256",
+                "history_sha256",
+                "prior_sha256",
+                "cutoff",
+            }
+            or meta["approved_for_review"] is not True
+        ):
+            return "blocked: approval required"
+        prior = meta["prior_sha256"]
+        if (
+            meta["cutoff"] != cutoff.isoformat()
+            or cutoff >= today
+            or meta["cohort_sha256"] != digest
+            or meta["history_sha256"] != hashlib.sha256(previous).hexdigest()
+            or not isinstance(prior, list)
+            or not prior
+            or any(
+                not isinstance(s, str) or not re.fullmatch("[a-f0-9]{64}", s)
+                for s in prior
+            )
+            or digest in prior
+        ):
+            return "blocked: unverified or repeated cohort"
+        ids = previous.decode("ascii").splitlines()
+        seen = set(ids)
+        if not seen or len(ids) != len(seen) or any(not x.isalnum() for x in ids):
+            return "blocked: invalid history"
+        reader = csv.reader(io.StringIO(raw.decode("utf-8"), newline=""), strict=True)
+        if next(reader, None) != [
+            "id",
+            "feature_date",
+            "prediction_date",
+            "label_date",
+            "churn",
+        ]:
+            return "blocked: unexpected schema"
+        counts = [0, 0]
+        for key, feature, prediction, label, outcome in reader:
+            if (
+                not key.isascii()
+                or not key.isalnum()
+                or key in seen
+                or outcome not in ("0", "1")
+            ):
+                return "blocked: invalid record"
+            seen.add(key)
+            f, p, l = map(date.fromisoformat, (feature, prediction, label))
+            year, month = divmod(p.month + 2, 12)
+            last_day = calendar.monthrange(p.year + year, month + 1)[1]
+            maturity = date(p.year + year, month + 1, min(p.day, last_day))
+            if (f.isoformat(), p.isoformat(), l.isoformat()) != (
+                feature,
+                prediction,
+                label,
+            ) or not (f <= p and cutoff < p and maturity <= l <= today):
+                return "blocked: invalid chronology"
+            counts[int(outcome)] += 1
+        if sum(counts) < 200 or min(counts) < 30:
+            return "blocked: insufficient evidence"
+        return "review required: eligible for cohort audit"
+    except (ValueError, OSError, csv.Error, OverflowError, RecursionError):
+        return "blocked: malformed or unavailable evidence"

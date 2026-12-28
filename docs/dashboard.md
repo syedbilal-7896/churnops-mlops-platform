@@ -2,9 +2,9 @@
 
 Run `streamlit run dashboard/app.py` from the repository root with the development environment activated. Open the local URL printed by Streamlit. The dashboard reads the same model JSON and uses the same scoring function as the API. It does not require an API server.
 
-- **Executive overview and customer intelligence** summarize the training partition by complaints, tariff, age band or charge code. Counts and observed rates are available for download.
+- **Executive overview and customer intelligence** summarize the training partition by tenure and by complaint, tariff, age band or charge code respectively. Counts and observed rates are available for download.
 - **Individual prediction and explainable AI** start with a synthetic record. Change one value and inspect the additive log-odds terms. The two screens share the current synthetic record.
-- **Batch prediction** accepts synthetic CSV files up to 500 KB and 500 rows. Use the template headers and integer domains from the API schema. Downloads contain row numbers, scores and alert flags.
+- **Batch prediction** accepts synthetic CSV files up to 500 KB and 500 rows. Use UTF-8, the exact template order and one to five ASCII digits per integer in the API ranges. Each row is validated before any scoring. Blank rows, formulas, extra fields and identifiers are rejected. The upload widget accepts up to 1 MB and the parser enforces a stricter 500,000-byte limit. Downloads contain row numbers, scores and alert flags.
 - **Segmentation and data quality** show training diagnostics only. Use **Model performance** for validation results and **Model information** to inspect raw coefficients.
 - **Business scenario simulator** estimates a hypothetical margin under user-specified assumptions. It cannot measure campaign effects.
 - **Monitoring and drift** compares historical usage with a simulated shift. It does not read live telemetry.

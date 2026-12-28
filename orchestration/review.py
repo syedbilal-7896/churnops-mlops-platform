@@ -5,17 +5,19 @@ from pathlib import Path
 
 from prefect import flow, task
 
-from orchestration.gate import review
+from orchestration.gate import prospective
 
 
 @flow(name="ChurnOps cohort review", persist_result=False)
-def assess(cohort: str, history: str, cutoff: date) -> str:
-    return task(review, persist_result=False)(
-        Path(cohort), Path(history), cutoff, date.today()
+def assess(cohort: str, history: str, cutoff: date, attestation: str) -> str:
+    return task(prospective, persist_result=False)(
+        Path(cohort), Path(history), cutoff, date.today(), Path(attestation)
     )
 
 
 if __name__ == "__main__":
     import sys
 
-    print(assess(sys.argv[1], sys.argv[2], date.fromisoformat(sys.argv[3])))
+    print(
+        assess(sys.argv[1], sys.argv[2], date.fromisoformat(sys.argv[3]), sys.argv[4])
+    )
