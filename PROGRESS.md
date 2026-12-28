@@ -1,3 +1,5 @@
-# Progress
+# Accelerated checkpoint · December 28, 2026
 
-Day 1 · Ingestion works locally. See the [log](docs/development-log.md). Next verify CI, audit predictor collisions and define the typed schema. Model training, serving and deployment remain pending.
+Verified local intake, issue #1 grouping, 40 comparisons, portable model, validation, API and dashboard. Check PR #3 for container evidence. No external deployment or holdout estimate.
+
+Next implement versioned challenger tracking with MLflow, validation-only comparison and rollback tests before promotion. Add SHAP, calibration plots and subgroup evaluation. See docs/known-issues.md. Continue from current evidence regardless of calendar day.

@@ -1,5 +1,7 @@
-# Known issues
+# Open risks
 
-- Issue #1 blocks splitting until identical predictors and conflicting outcomes are audited.
-- UCI availability affects the push smoke test. Offline tests cannot establish upstream availability.
-- No independent later cohort is available for drift or temporal validation.
+1. Release blocker. No independent time cohort or confirmed capture timestamps. Keep test sealed until model choice, data policy and digest are reviewed.
+2. Release blocker. Public serving needs gateway limits, protected metrics, hosting authorization, image and dependency scans and rollback drills. The local API throttle is process-wide.
+3. High. No registry or automatic promotion. Rebuilding locally replaces the demo. Retain the last verified Git version.
+4. Medium. Replace deprecated Starlette httpx test adapter when compatible. Add static typing checks.
+5. Medium. Simulated drift only. No longitudinal labels, retraining scheduler or live Grafana. No DVC remote. The immutable small UCI source currently uses pinned digest plus split manifest.

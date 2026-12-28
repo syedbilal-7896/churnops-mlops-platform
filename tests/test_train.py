@@ -30,3 +30,9 @@ def test_benchmark(tmp_path, monkeypatch):
     assert results.groupby("scenario").size().min() == 8
     assert model["threshold"] == reference["threshold"]
     assert abs(train.metrics(val.churn, p)["ap"] - results.iloc[-1].ap) < 1e-6
+
+
+def test_registered_digest():
+    from churnops.evaluate import evaluate
+
+    assert evaluate()["tp"] == 93
