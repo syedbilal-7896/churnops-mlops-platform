@@ -5,7 +5,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -17,7 +17,22 @@ jobs:
         env:
           OPENBLAS_NUM_THREADS: "1"
           OMP_NUM_THREADS: "1"
+      - run: pip install mypy==2.5.0 && python -m mypy --ignore-missing-imports src/churnops
       - run: make docker-up
       - run: curl -fsS http://localhost:8000/ready && curl -fsS http://localhost:8501/_stcore/health
       - if: always()
         run: docker compose down
+      - name: Test protected collector and dashboard
+        shell: bash
+        run: |
+          export CHURNOPS_API_KEY=$(openssl rand -hex 24)
+          export GRAFANA_ADMIN_PASSWORD=$(openssl rand -hex 24)
+          export COMPOSE_FILE=compose.yaml:monitoring/compose.yaml
+          trap 'docker compose down' EXIT
+          docker compose up -d
+          curl --retry 15 --retry-connrefused --retry-delay 2 -fsS http://localhost:3000/api/health
+          for i in {1..30}; do
+            if curl -fsSG http://localhost:9090/api/v1/query --data-urlencode 'query=up{job="churnops"}' | jq -e '.data.result[0].value[1]=="1"'; then exit 0; fi
+            sleep 2
+          done
+          exit 1

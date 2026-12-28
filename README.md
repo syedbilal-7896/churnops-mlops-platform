@@ -59,3 +59,11 @@ Syed Bilal Hussain · [MIT for original code](LICENSE). [Iranian Churn](https://
 ## Operations
 
 [Local deployment](docs/deployment.md) · [Diagnostics](docs/monitoring.md) · [MLflow candidate registration](docs/retraining.md)
+
+## Challenger review
+
+[Validation findings](docs/challenger.md) · [MLflow rehearsal](docs/promotion.md) · [Pipeline](docs/pipeline.md) · [Observability](docs/observability.md)
+
+![Validation attribution, calibration and learning curve](reports/diagnostics.png)
+
+The calibrated review candidate reached .9163 validation AP. It beat the portable baseline but fell short of the earlier default LightGBM experiment. Serving remains unchanged and the holdout stays sealed.

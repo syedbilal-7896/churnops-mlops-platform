@@ -1,0 +1,13 @@
+groups:
+  - name: churnops
+    rules:
+      - alert: ScrapeFailed
+        expr: up{job="churnops"} == 0
+        for: 1m
+        annotations:
+          summary: Check API health, network and metric credentials.
+      - alert: RepeatedInferenceErrors
+        expr: sum(increase(churnops_requests_total{route=~"/predict.*|/explain",status=~"5.."}[5m])) >= 3
+        for: 1m
+        annotations:
+          summary: Check readiness and review model loading failures.

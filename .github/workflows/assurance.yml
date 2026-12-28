@@ -1,0 +1,35 @@
+name: Assurance
+on:
+  push:
+    branches: [main, feat/challenger-review]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pip-audit==2.10.1
+      - run: docker build -t churnops:audit .
+      - name: Inventory image vulnerabilities
+        run: |
+          docker save churnops:audit -o /tmp/image.tar
+          docker run --rm -v /tmp/image.tar:/image.tar:ro aquasec/trivy:0.69.3 image --scanners vuln --format json --input /image.tar > image.json
+      - name: Inventory Python dependencies
+        if: always()
+        run: pip-audit --no-deps --disable-pip -r requirements-dev.txt -f json -o dependencies.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: security-inventory
+          path: |
+            dependencies.json
+            image.json
+      - name: Reject high or critical image findings
+        if: always()
+        run: jq -e '[.Results[]?.Vulnerabilities[]? | select(.Severity=="CRITICAL" or .Severity=="HIGH")] | length == 0' image.json

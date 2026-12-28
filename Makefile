@@ -28,3 +28,11 @@ docker-down:
 .PHONY: register
 register:
 	python -m churnops.registry
+
+.PHONY: challenger drill diagnostics
+challenger:
+	python -m churnops.challenger
+drill:
+	python -m churnops.promotion
+diagnostics:
+	MPLBACKEND=Agg python research/diagnostics.py

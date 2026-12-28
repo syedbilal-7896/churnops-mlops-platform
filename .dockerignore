@@ -5,3 +5,4 @@
 !dashboard/**
 !artifacts/model.json
 **/__pycache__
+artifacts/challenger.json
