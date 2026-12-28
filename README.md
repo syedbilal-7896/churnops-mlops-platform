@@ -3,34 +3,59 @@
 
 Which subscribers might leave within the next three months? ChurnOps is building a reproducible benchmark to evaluate that question before serving predictions.
 
-**Current milestone** · Verified ingestion on CPU. No trained model or hosted service yet.
+**Local research demo** · Python 3.12 · CPU · [CI](https://github.com/syedbilal-7896/churnops-mlops-platform/actions/workflows/ci.yml) · [Roadmap](ROADMAP.md)
 
-[Architecture](docs/architecture/README.md) · [Data decision](docs/decisions/001-source.md) · [Roadmap](ROADMAP.md) · [Progress](PROGRESS.md)
+![Streamlit overview of training records by complaint history](reports/dashboard.png)
 
-## Run the benchmark intake
+## What changes when features are uncertain?
 
-Use Python 3.12, Make and a POSIX shell from the repository root.
+A telecom retention team needs to score customers before they leave. In this snapshot, a subscriber's status could already reflect their exit. The conservative comparison excludes status, calculated value and both age columns.
+
+Across 640 validation rows, LightGBM reached **0.9284 average precision** with nine predictors. The portable API demo uses a separate calibrated logistic model. It caught 93 of 104 churn events but flagged 105 customers who stayed. A high recall target has a real review cost.
+
+| Model on nine inputs | Average precision | ROC AUC | Brier ↓ |
+|---|---:|---:|---:|
+| Prior | .1625 | .5000 | .1361 |
+| Logistic | .7495 | .9239 | .0749 |
+| Extra Trees | .9013 | .9756 | .0450 |
+| XGBoost | .9041 | .9767 | .0470 |
+| LightGBM | .9284 | .9830 | .0390 |
+| Calibrated API demo | .7484 | .9224 | .0756 |
+
+[All 40 comparisons and demo](reports/models.csv) · [Executed notebook](notebooks/01_cohort_and_validation.ipynb) · [Protocol](docs/experimental-protocol.md) · [Model card](docs/model-card.md)
+
+## Reproduce
+
+From the repository root on Linux with Python 3.12 and Make, run the following. UCI access is required for intake. The full tests fit models in temporary storage.
 
 ```bash
 python3.12 -m venv .venv
 source .venv/bin/activate
-make install
-make lint test
-make data
+make install data validate lint test
+make evaluate
 ```
 
-The tests use synthetic fixtures offline. The final command downloads the UCI archive, verifies the CSV digest, checks shape, blanks and labels, then writes data/raw/churn.csv atomically. A changed snapshot fails before replacement. The JSON output includes the source and checksum.
+Run `make serve` and `make dashboard` in separate activated terminals. See the [API examples](docs/api-guide.md) and [dashboard walkthrough](docs/dashboard.md). For Compose use `make docker-up` after intake and `make docker-down` to stop. Use `make train` only in a working copy to rebuild reports and replace the local demo. The holdout remains sealed.
 
-| Observed on the verified snapshot | Count |
-| --- | ---: |
-| Customer records | 3,150 |
-| Predictors | 13 |
-| Additional exact row matches | 300 |
+```mermaid
+flowchart TD
+  A[UCI snapshot] --> B[Digest and schema audit]
+  B --> C[Group by nine inputs]
+  C --> D[Training folds]
+  C --> E[Validation]
+  C --> F[Sealed test]
+  D --> G[Candidate comparison]
+  E --> G
+  D --> H[Calibrated linear model]
+  H --> I[JSON scoring function]
+  I --> J[FastAPI]
+  I --> K[Streamlit]
+```
 
-Repeated measurements can represent different subscribers. [Issue #1](https://github.com/syedbilal-7896/churnops-mlops-platform/issues/1) tracks how to prevent matching inputs from crossing evaluation splits.
+[Data card and duplicate audit](docs/data-card.md) · [Reproduction notes](docs/reproducibility.md) · [Limitations](docs/known-issues.md)
 
-## Attribution
+Syed Bilal Hussain · [MIT for original code](LICENSE). [Iranian Churn](https://doi.org/10.24432/C5JW3Z), UCI Machine Learning Repository (2020), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Reports summarize normalized fields. Raw records stay local.
 
-Syed Bilal Hussain · [MIT for original code](LICENSE)
+## Operations
 
-[Iranian Churn](https://doi.org/10.24432/C5JW3Z), UCI Machine Learning Repository (2020), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The downloader preserves the CSV unchanged. Data is excluded from Git.
+[Local deployment](docs/deployment.md) · [Diagnostics](docs/monitoring.md) · [MLflow candidate registration](docs/retraining.md)

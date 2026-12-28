@@ -1,0 +1,28 @@
+{
+  "version": "linear-v1",
+  "features": [
+    "call_failure",
+    "complains",
+    "subscription_length",
+    "charge_amount",
+    "seconds_of_use",
+    "frequency_of_use",
+    "frequency_of_sms",
+    "distinct_called_numbers",
+    "tariff_plan"
+  ],
+  "coef": [
+    0.16785630036882526,
+    3.8359439146254504,
+    -0.0033735178630790097,
+    -0.6888610086348779,
+    0.00035241474392751156,
+    -0.0623619374080532,
+    -0.012140038892874933,
+    -0.010898243498758868,
+    0.5983720481776195
+  ],
+  "intercept": -1.057579985527223,
+  "threshold": 0.18,
+  "dataset": "90d5fb6bd1630cd4de4b4d28fcf8b4cb92a8f6ab7484605b0799d47386f7dbe1"
+}

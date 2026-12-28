@@ -7,5 +7,24 @@ data:
 test:
 	python -m pytest -q --cov=churnops --cov-fail-under=85
 lint:
-	ruff check src tests
-	ruff format --check src tests
+	ruff check src tests dashboard
+	ruff format --check src tests dashboard
+.PHONY: validate train evaluate serve dashboard docker-up docker-down
+validate:
+	python -m churnops.data
+train:
+	python -m churnops.train
+evaluate:
+	python -m churnops.evaluate
+serve:
+	uvicorn churnops.api:app --host 127.0.0.1
+dashboard:
+	streamlit run dashboard/app.py --server.address=127.0.0.1
+docker-up:
+	docker compose up --build -d --wait
+docker-down:
+	docker compose down
+
+.PHONY: register
+register:
+	python -m churnops.registry

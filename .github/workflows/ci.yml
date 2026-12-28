@@ -11,7 +11,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: make install lint test
-      - name: Verify UCI snapshot
-        if: github.event_name == 'push'
-        run: make data
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - run: make install lint data validate test
+        env:
+          OPENBLAS_NUM_THREADS: "1"
+          OMP_NUM_THREADS: "1"
+      - run: make docker-up
+      - run: curl -fsS http://localhost:8000/ready && curl -fsS http://localhost:8501/_stcore/health
+      - if: always()
+        run: docker compose down
