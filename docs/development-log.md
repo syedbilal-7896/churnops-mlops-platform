@@ -17,3 +17,7 @@ Reproduced 28 tests and demo AP .74836. Compared calibrated LightGBM on the same
 ## Offline freeze and isolation
 
 Verified 40 tests at 96.58% before edits. Recorded rank audit and protocol 3 in 6930a7f. Matched source, split and both model digests. Scored the reserved cohort once and archived aggregate results. No live promotion. Split the shared image into independent API and dashboard builds. The first Alpine scan reported four high package entries with fixes. Added package upgrade and retained both dependency and OS gates.
+
+## 2026-12-28 · Runtime and review controls
+
+Reproduced 42 tests at 96.58%. At 9343bbd, 64 tests passed at 96.12%, with one Starlette adapter deprecation. Raised the package threshold to 95%. Chromium exercised synthetic input, score changes, explanations, downloads, malformed CSV rejection and batch parity at desktop and mobile widths. A Prefect fixture reached human review only. No historical scoring was repeated. See the security audit for the seven-environment matrix. Follow-up hardening includes a Grafana OS rebuild, pinned monitoring inputs and protected container smoke checks.

@@ -25,7 +25,11 @@ jobs:
           role=${{ matrix.role }}
           if [[ "$role" == prometheus || "$role" == grafana ]]; then
             image=$(docker compose -f compose.yaml -f monitoring/compose.yaml config --format json | jq -er ".services.$role.image")
-            docker pull "$image"
+            if [[ "$role" == grafana ]]; then
+              docker compose -f compose.yaml -f monitoring/compose.yaml build --pull grafana
+            else
+              docker pull "$image"
+            fi
             docker tag "$image" churnops:audit
           else
             file=Dockerfile

@@ -10,6 +10,7 @@ services:
     image: churnops-api:local
     ports: ["127.0.0.1:8000:8000"]
     environment:
+      CHURNOPS_MODE: ${CHURNOPS_MODE:-local}
       CHURNOPS_API_KEY: ${CHURNOPS_API_KEY:-}
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/ready')"]

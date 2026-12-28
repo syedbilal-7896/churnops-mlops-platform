@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Added a protected API mode, body limits, prospective review checks, accessible dashboard controls, locked optional environments and CycloneDX inventories. Raised package coverage enforcement to 95%.
 
 Added verified UCI ingestion, offline regression tests and CI.
 

@@ -1,0 +1,28 @@
+# Security decision · public release blocked
+
+Scope covers five Python environments and four final images. A failing inventory or an incomplete scan blocks approval. Run IDs link to exact inventories including the machine-readable evidence. Count Trivy entries by affected package or binary. A repeated CVE can occur in several binaries. Count pip-audit separately. Do not sum the tools.
+
+| Component | Initial inventory | Evidence at 9343bbd | Action |
+|---|---|---|---|
+| FastAPI | No findings | 0 pip, 0 image | Keep isolated on Alpine |
+| Dashboard | 53 high Debian entries across 16 IDs, 84 medium, 68 low, 29 unknown | 0 OS findings, one medium Pillow finding also present in pip | Alpine removed affected OS packages. Keep blocked |
+| Development | 2 pip | 2 pip | Preserve study and audit lock |
+| DVC and Prefect | Previously outside CI inventory | 0 pip | Retain isolated lock |
+| Evidently | Previously outside CI inventory | 0 pip | Keep pandas 2.3.3 here |
+| Grafana | 12.1.1 had 16 critical and 212 high | 13.4.1 had 0 critical, 98 high across 12 IDs, 58 medium and 13 low | Apply Alpine updates in derivative and rescan. Embedded Go dependencies need upstream rebuilds |
+| Prometheus | 3.5.0 had 5 critical and 120 high | 3.17.0 had 0 critical, 12 high across five IDs and 4 medium | Require updated official binaries |
+
+[Original three inventories](https://github.com/syedbilal-7896/churnops-mlops-platform/actions/runs/52242448692) · [Expanded baseline](https://github.com/syedbilal-7896/churnops-mlops-platform/actions/runs/52244699678) · [Upgraded monitoring](https://github.com/syedbilal-7896/churnops-mlops-platform/actions/runs/52275636732) · [All entries at 9343bbd](../reports/security-9343bbd.csv). Blank fixed versions mean the scanner supplied none. The CSV is a point-in-time inventory. Use the latest Assurance artifacts for subsequent changes.
+
+## Remaining dependency decisions
+
+- [LightGBM 4.7.0](https://pypi.org/project/lightgbm/) has a [high severity model-loading advisory](https://osv.dev/vulnerability/GHSA-fhjh-xqqj-cjf5), CVE-2026-92786. Verify expected digests from reviewed source before parsing. Never accept external model uploads. Neither serving image includes this library. The development environment remains affected. No patched PyPI release was identified during review. Treat a rebuilt model as a separate candidate.
+- [Pillow 13.0.0](https://pypi.org/project/pillow/) has a [moderate ImageMath advisory](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9), CVE-2026-137940. Streamlit 1.69 requires Pillow from 9.2 up to but excluding 14. Matplotlib requires at least 9 and also supports CatBoost diagnostics. Plotly, Altair, ContourPy and Optuna declare it for optional extras. CSV-only intake reduces exposure. No patched distribution was identified. Replacing the UI would still leave the research environment affected and cost functional parity. Recheck both advisories before the next lock update.
+- [Prometheus](https://prometheus.io/download/) includes Go 1.27.4 and x/net 0.63.0. Look for toolchain 1.27.5 or newer and x/net 0.64.0 or newer, then rescan every binary. [Grafana](https://grafana.com/grafana/download) also bundles Go modules including Tempo. A package-manager upgrade cannot relink those binaries. Require vendor-supported updates and inspect the actual resulting SBOM.
+- Alpine supports the locked numerical wheels on Linux x86-64. Watchdog requires a source build. The old Debian runtime had no fixed versions listed for its high entries. A distroless switch would require separate verification of native libraries, stream handling and health probes. The selected images at 9343bbd reported Docker sizes of 28,425,622 bytes for API and 189,773,907 for UI. Sizes are runner reports, not memory limits.
+
+## Operational controls
+
+Compose binds loopback. The app containers drop capabilities, limit processes and memory, and use bounded temporary storage. The protected API checks a trusted digest, disables schema routes and requires a strong key. A shared quota cannot provide tenant isolation. Use a gateway with identity, TLS, connection limits and private metrics before exposure. Keep secrets outside Git. Never upload a real cohort to CI.
+
+Workflow tokens are read-only. Review action SHAs, base digests and scanner releases at each dependency refresh. Rebuild with fresh OS packages, check both Python and OS results and retain the CycloneDX files. Package pins alone do not make builds byte-identical. Require review of build inputs, wheel provenance and image digests before distribution. Never bypass a finding via an ignore file or by hiding metadata. No formal penetration test or external certification has occurred.

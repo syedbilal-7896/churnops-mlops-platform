@@ -7,8 +7,8 @@ data:
 test:
 	python -m pytest -q --cov=churnops --cov-fail-under=95
 lint:
-	ruff check src tests dashboard
-	ruff format --check src tests dashboard
+	ruff check src tests dashboard scripts orchestration
+	ruff format --check src tests dashboard scripts orchestration
 .PHONY: validate train evaluate serve dashboard docker-up docker-down
 validate:
 	python -m churnops.data

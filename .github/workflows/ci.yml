@@ -28,11 +28,15 @@ jobs:
       - name: Test protected collector and dashboard
         shell: bash
         run: |
+          export CHURNOPS_MODE=protected
           export CHURNOPS_API_KEY=$(openssl rand -hex 24)
           export GRAFANA_ADMIN_PASSWORD=$(openssl rand -hex 24)
           export COMPOSE_FILE=compose.yaml:monitoring/compose.yaml
           trap 'docker compose down' EXIT
+          docker compose build grafana
           docker compose up -d
+          curl --retry 20 --retry-all-errors --retry-delay 2 -fsS http://127.0.0.1:8000/ready
+          python scripts/smoke.py
           curl --retry 20 --retry-all-errors --retry-delay 2 -fsS http://localhost:3000/api/health | jq -e '.database == "ok"'
           for i in {1..30}; do
             if curl -fsSG http://localhost:9090/api/v1/query --data-urlencode 'query=up{job="churnops"}' | jq -e '.data.result[0].value[1]=="1"'; then exit 0; fi

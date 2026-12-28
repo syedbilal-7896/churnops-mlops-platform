@@ -1,13 +1,24 @@
 # ChurnOps
-**Production-Grade Customer Churn Prediction and Automated Machine Learning Lifecycle Management**
+**Customer churn prediction and ML lifecycle management** · Historical research and local demonstration
+
+A telecom team has limited outreach capacity. How many customers would a model flag, how many churners would it miss, and how certain is that estimate?
+
+**Serving** · FastAPI and Streamlit use the same calibrated logistic scorer. The research model stays offline. No public deployment or production alias is active.
+
+**Engineering** · 64 tests passed locally with 96.12% package statement coverage at `9343bbd`. [Release gates](docs/release-readiness.md) · [Security audit](docs/security-audit.md) · [Protected HTTP benchmark](docs/performance-report.md) · [Mobile view](reports/mobile.png)
 
 **Offline result** · The frozen LightGBM challenger identified 80 of 87 churn cases with 33 false alarms on 601 held-out records. [Evaluation and limitations](docs/final-evaluation.md) · [Security review](https://github.com/syedbilal-7896/churnops-mlops-platform/issues/6)
 
-Which subscribers might leave within the next three months? ChurnOps is building a reproducible benchmark to evaluate that question before serving predictions.
+| Frozen historical test · 536 groups | AP | ROC AUC | Recall | False alarms |
+|---|---:|---:|---:|---:|
+| Logistic demo | .7403 | .9186 | 88.51% | 90 |
+| LightGBM research challenger | .9052 | .9781 | 91.95% | 33 |
+
+The challenger’s 95% group bootstrap interval for AP was .8425–.9540. These 601 records come from one historical cohort. Independent prospective evaluation needs new records and verified feature timestamps.
 
 **Local research demo** · Python 3.12 · CPU · [CI](https://github.com/syedbilal-7896/churnops-mlops-platform/actions/workflows/ci.yml) · [Roadmap](ROADMAP.md)
 
-![Streamlit overview of training records by complaint history](reports/dashboard.png)
+![Streamlit overview of training records by tenure](reports/dashboard.png)
 
 ## What changes when features are uncertain?
 
