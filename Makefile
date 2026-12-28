@@ -5,7 +5,7 @@ install:
 data:
 	churnops
 test:
-	python -m pytest -q --cov=churnops --cov-fail-under=85
+	python -m pytest -q --cov=churnops --cov-fail-under=95
 lint:
 	ruff check src tests dashboard
 	ruff format --check src tests dashboard
@@ -17,7 +17,7 @@ train:
 evaluate:
 	python -m churnops.evaluate
 serve:
-	uvicorn churnops.api:app --host 127.0.0.1
+	uvicorn churnops.api:app --host 127.0.0.1 --no-proxy-headers
 dashboard:
 	streamlit run dashboard/app.py --server.address=127.0.0.1
 docker-up:

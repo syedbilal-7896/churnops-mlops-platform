@@ -1,6 +1,12 @@
 services:
   api:
     build: .
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,nodev,size=128m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1g
+    pids_limit: 128
     image: churnops-api:local
     ports: ["127.0.0.1:8000:8000"]
     environment:
@@ -13,6 +19,12 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.dashboard
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,nodev,size=128m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1g
+    pids_limit: 128
     image: churnops-dashboard:local
     depends_on:
       api:
