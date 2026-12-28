@@ -25,6 +25,7 @@ jobs:
         env:
           OPENBLAS_NUM_THREADS: "1"
           OMP_NUM_THREADS: "1"
+      - run: python scripts/evidence.py && make drill
       - run: pip install mypy==2.5.0 && python -m mypy --ignore-missing-imports src/churnops
       - run: make docker-up
       - run: curl -fsS http://localhost:8000/ready && curl -fsS http://localhost:8501/_stcore/health

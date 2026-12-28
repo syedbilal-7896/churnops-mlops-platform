@@ -35,6 +35,6 @@ register:
 challenger:
 	python -m churnops.challenger
 drill:
-	python -m churnops.promotion
+	python scripts/evidence.py drill
 diagnostics:
 	MPLBACKEND=Agg python research/diagnostics.py

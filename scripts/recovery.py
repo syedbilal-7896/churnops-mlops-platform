@@ -1,18 +1,19 @@
-"""Stop only the disposable CI worker and verify two fresh scrape transitions."""
+"""Exercise worker and monitoring recovery in the disposable CI stack."""
 
 import base64
 import json
 import os
 import subprocess
 import time
-from http.client import HTTPConnection
+from http.client import HTTPConnection, HTTPException
+from urllib.parse import urlencode
 from urllib.request import urlopen
 
 QUERY = "http://127.0.0.1:9090/api/v1/query?query=up%7Bjob%3D%22churnops%22%7D"
 
 
-def sample():
-    with urlopen(QUERY, timeout=4) as response:
+def sample(url=QUERY):
+    with urlopen(url, timeout=4) as response:
         series = json.load(response)["data"]["result"]
     if not series:
         return None
@@ -82,6 +83,59 @@ def check_grafana():
         conn.close()
 
 
+def restart(service):
+    if (
+        os.getenv("GITHUB_ACTIONS") != "true"
+        or os.getenv("COMPOSE_PROJECT_NAME") != "churnops_ci"
+        or service not in {"prometheus", "grafana"}
+    ):
+        raise RuntimeError("Requires disposable CI monitoring service")
+    subprocess.run(
+        ["docker", "compose", "restart", "--no-deps", service],
+        check=True,
+        timeout=45,
+    )
+
+
+def check_stack(since):
+    # A normal instant query can return the last healthy scrape from before restart.
+    params = urlencode(
+        {"query": 'timestamp(up{job="churnops"}) and (up{job="churnops"} == 1)'}
+    )
+    value = sample("http://127.0.0.1:9090/api/v1/query?" + params)
+    if value is None or not float(value) > since:
+        return False
+    with urlopen("http://127.0.0.1:3000/api/health", timeout=4) as response:
+        if json.load(response).get("database") != "ok":
+            return False
+    check_grafana()
+    return True
+
+
+def restart_monitors(
+    change=restart, probe=check_stack, pause=time.sleep, clock=time.monotonic
+):
+    for service in ("prometheus", "grafana"):
+        start = clock()
+        change(service)
+        since = time.time()
+        deadline = clock() + 75
+        while clock() < deadline:
+            try:
+                if probe(since):
+                    print(
+                        f"{service} recovery verified in {clock() - start:.2f}s",
+                        flush=True,
+                    )
+                    break
+            except (OSError, HTTPException):
+                # Transient connection failures during startup are expected.
+                pass
+            pause(2)
+        else:
+            raise RuntimeError(f"{service} recovery timed out")
+
+
 if __name__ == "__main__":
     if (
         os.getenv("GITHUB_ACTIONS") != "true"
@@ -91,3 +145,4 @@ if __name__ == "__main__":
     rehearse()
     check_grafana()
     print("Recovery verified: healthy, unavailable, healthy")
+    restart_monitors()

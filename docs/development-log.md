@@ -25,3 +25,7 @@ Reproduced 42 tests at 96.58%. At 9343bbd, 64 tests passed at 96.12%, with one S
 ## Security rebuild and recovery exercises
 
 Baseline reproduced with telemetry disabled (64 tests, 96.12%). Both CI events passed at 0efc75e and Prometheus cleared its image scan. The other unresolved environments remain release blockers. Added a disposable outage exercise, Grafana query verification, alert fixtures and guarded API rollout logic. See [deployment](deployment.md) before configuring anything. A local Prefect rehearsal with synthetic records blocked 199 and routed 200 to human review. No retraining or deployment occurred. The consumed holdout and artifact history are unchanged.
+
+## Evidence preservation and prospective study planning
+
+Reproduced the 91-test baseline. Added frozen manifest checks, an isolated registry review journal, monitoring restart probes and a [prospective sample-size analysis](external-validation.md). A local rehearsal verified eight frozen inputs and restored champion version 1 after a sandbox transition to version 2. The three external alternatives lacked evidence of comparable independent outcomes. The 200-record intake floor remains a review filter. See PR 5 for revision-specific CI and recovery results.
