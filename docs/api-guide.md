@@ -78,7 +78,7 @@ override. A wrong digest leaves readiness down. Protected mode disables
 interactive docs and the OpenAPI schema. Use the key for inference and
 metrics. Never put it in a query string. Health, readiness, version and the
 service index remain public. Explicitly pass the environment into the server
-process. The default local Compose file only forwards the key.
+process. Compose forwards the mode and key to the API. The image pins the expected digest. Keep local mode on loopback only.
 
 The middleware limits POST requests to 65,536 bytes. It checks declared
 length and counts received bytes before JSON decoding, including chunked

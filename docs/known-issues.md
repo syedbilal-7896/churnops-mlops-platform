@@ -19,3 +19,7 @@ The API lock contains neither LightGBM nor Pillow. The dashboard still requires 
 At cce644b Alpine package updates cleared the four high API entries. The API and dashboard inherited pip 25.0.1 with available fixes, so both builds now install pip 26.3.1. The dashboard Debian inventory retained 53 high package findings with no listed fix. Do not deploy any service until integrated assurance passes. See issue #6 for current job links.
 
 The pip upgrade removed the six direct installer findings but exposed three more in the bundled pkg_resources implementation (setuptools 70.3.0). Both runtime builds now remove the entire installer after installation and dependency checks. Runtime upgrades must rebuild the image. Verify removal and rescan the final filesystems.
+
+## Active status · supersedes earlier image counts
+
+See [post-rebuild evidence](security-audit.md). Outstanding items are the Python advisories, Go dependencies embedded in both monitoring tools, independent cohort evidence and hosted verification. Avoid serving unreviewed artifacts. The historical study is closed.
