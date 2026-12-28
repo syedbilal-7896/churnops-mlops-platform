@@ -24,3 +24,7 @@ docker-up:
 	docker compose up --build -d --wait
 docker-down:
 	docker compose down
+
+.PHONY: register
+register:
+	python -m churnops.registry

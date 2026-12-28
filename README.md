@@ -55,3 +55,7 @@ flowchart TD
 [Data card and duplicate audit](docs/data-card.md) · [Reproduction notes](docs/reproducibility.md) · [Limitations](docs/known-issues.md)
 
 Syed Bilal Hussain · [MIT for original code](LICENSE). [Iranian Churn](https://doi.org/10.24432/C5JW3Z), UCI Machine Learning Repository (2020), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Reports summarize normalized fields. Raw records stay local.
+
+## Operations
+
+[Local deployment](docs/deployment.md) · [Diagnostics](docs/monitoring.md) · [MLflow candidate registration](docs/retraining.md)
