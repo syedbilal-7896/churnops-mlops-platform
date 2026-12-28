@@ -1,0 +1,15 @@
+# Retention lab
+
+Run `streamlit run dashboard/app.py` from the repository root with the development environment activated. Open the local URL printed by Streamlit. The dashboard reads the same model JSON and uses the same scoring function as the API. It does not require an API server.
+
+- **Executive overview and customer intelligence** summarize the training partition by complaints, tariff, age band or charge code. Counts and observed rates are available for download.
+- **Individual prediction and explainable AI** start with a synthetic record. Change one value and inspect the additive log-odds terms. The two screens share the current synthetic record.
+- **Batch prediction** accepts synthetic CSV files up to 500 KB and 500 rows. Use the template headers and integer domains from the API schema. Downloads contain row numbers, scores and alert flags.
+- **Segmentation and data quality** show training diagnostics only. Use **Model performance** for validation results and **Model information** to inspect raw coefficients.
+- **Business scenario simulator** estimates a hypothetical margin under user-specified assumptions. It cannot measure campaign effects.
+- **Monitoring and drift** compares historical usage with a simulated shift. It does not read live telemetry.
+- **About** links the source dataset and repository.
+
+If data is missing, run `make data`. A missing artifact disables prediction. Verify the trusted artifact checksum and schema if loading fails. No uploads are written to disk by the dashboard code. Keep access local and use synthetic records only.
+
+Run `python -m pytest -q tests/test_dashboard.py` for headless navigation and interaction checks. These tests do not establish browser-level rendering quality.

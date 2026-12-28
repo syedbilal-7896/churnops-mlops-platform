@@ -1,0 +1,7 @@
+*
+!requirements-dev.txt
+!src/**
+!reports/**
+!dashboard/**
+!artifacts/model.json
+**/__pycache__

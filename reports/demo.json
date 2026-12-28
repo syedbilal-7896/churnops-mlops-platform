@@ -1,0 +1,11 @@
+{
+  "validation_ap_interval": [
+    0.6635381632646513,
+    0.8179652616310287
+  ],
+  "model_sha256": "4099156b50740e196240d1048b21fc341d9165d0c69b069485bf1a72b3a69a10",
+  "parameters": {
+    "C": 37.379186403430936,
+    "class_weight": null
+  }
+}
