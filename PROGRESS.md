@@ -5,3 +5,7 @@ PR #5 is blocked by issue #6. The historical test was consumed under protocol 3.
 The 9343bbd checkpoint added 64 passing tests in total, the prospective evidence gate and UI captures. See [release review](docs/release-readiness.md) for acceptance criteria. Check current Assurance artifacts against [the inventory](reports/security-9343bbd.csv) and recheck supported upstream builds. Do not use the archived cohort for new model decisions.
 
 At 689da0d the [push CI](https://github.com/syedbilal-7896/churnops-mlops-platform/actions/runs/52276338829) passed the protected API rehearsal, Grafana database health and Prometheus scrape. [Assurance](https://github.com/syedbilal-7896/churnops-mlops-platform/actions/runs/52276338517) blocked deployment. See [post-upgrade findings](reports/security-689da0d.csv). Review upstream Go builds as well as the Python packages before the next candidate.
+
+## Recovery and prospective intake
+
+91 local tests passed at 96.13% package statement coverage. Prometheus passed [Assurance](https://github.com/syedbilal-7896/churnops-mlops-platform/actions/runs/52358286603) at 0efc75e. Check the latest PR workflow evidence for Grafana and the end-to-end recovery drill. Keep the API deployment switch disabled. Next steps are signed plugin and Python dependency fixes, clean inventories, independent review and a supervised free-host rehearsal.

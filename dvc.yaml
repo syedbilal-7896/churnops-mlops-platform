@@ -16,7 +16,7 @@ stages:
           persist: true
   challenger:
     cmd: python -m churnops.challenger
-    deps: [artifacts/model.json, reports/demo.json, src/churnops/api.py, src/churnops/challenger.py, src/churnops/train.py, src/churnops/data.py, data/splits.csv, data/raw/churn.csv, requirements-dev.txt]
+    deps: [artifacts/model.json, reports/demo.json, src/churnops/schema.py, src/churnops/api.py, src/churnops/challenger.py, src/churnops/train.py, src/churnops/data.py, data/splits.csv, data/raw/churn.csv, requirements-dev.txt]
     outs:
       - artifacts/challenger.json:
           cache: false

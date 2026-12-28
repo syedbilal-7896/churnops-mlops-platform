@@ -109,3 +109,76 @@ def test_prospective(tmp_path, case):
         history.write_text("other")
     result = prospective(cohort, history, date(2024, 10, 1), date(2025, 3, 1), manifest)
     assert result.startswith("review required" if case == "eligible" else "blocked")
+
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        "valid",
+        "negative",
+        "extreme",
+        "category",
+        "extra",
+        "missing",
+        "formula",
+        "horizon",
+        "reordered",
+        "oversize",
+    ],
+)
+def test_feature_gate(case, tmp_path):
+    import hashlib
+    import json
+
+    from churnops.schema import Customer
+    from orchestration.gate import prospective
+
+    history, cohort, approval = (
+        tmp_path / n for n in ("history", "cohort", "approval")
+    )
+    history.write_text("prior")
+    fields = list(Customer.model_fields)
+    if case == "reordered":
+        fields.reverse()
+    header = "id,feature_date,prediction_date,label_date,churn," + ",".join(fields)
+    values = ["1", "0", "15", "2", "500", "35", "20", "7", "1"]
+    if case == "negative":
+        values[4] = "-1"
+    if case == "formula":
+        values[0] = "=1"
+    if case == "category":
+        values[8] = "3"
+    if case == "extreme":
+        values[4] = "17091"
+    if case == "extra":
+        values.append("9")
+    if case == "missing":
+        values.pop()
+    label = "2025-03-01" if case == "horizon" else "2025-02-28"
+    rows = [
+        f"{i},2024-11-29,2024-11-30,{label},{i % 2}," + ",".join(values)
+        for i in range(200)
+    ]
+    cohort.write_text("\n".join([header, *rows]))
+    approval.write_text(
+        json.dumps(
+            {
+                "approved_for_review": True,
+                "cohort_sha256": hashlib.sha256(cohort.read_bytes()).hexdigest(),
+                "history_sha256": hashlib.sha256(history.read_bytes()).hexdigest(),
+                "prior_sha256": ["a" * 64],
+                "cutoff": "2024-10-01",
+            }
+        )
+    )
+    if case == "oversize":
+        approval.write_text(approval.read_text() + " " * 1048576)
+    decision = prospective(
+        cohort,
+        history,
+        date(2024, 10, 1),
+        date(2025, 3, 1),
+        approval,
+        with_features=True,
+    )
+    assert decision.startswith("review required" if case == "valid" else "blocked")

@@ -23,8 +23,10 @@ from prometheus_client import (
     Histogram,
     generate_latest,
 )
-from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, model_validator
+from pydantic import BaseModel, Field, FiniteFloat, model_validator
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
+
+from churnops.schema import Customer
 
 log = logging.getLogger("churnops.api")
 
@@ -66,21 +68,6 @@ class BodyLimit:
             return message
 
         await self.app(scope, bounded, send)
-
-
-class Customer(BaseModel):
-    """Nine-month aggregates. Upper limits bound the benchmark input domain."""
-
-    model_config = ConfigDict(extra="forbid", strict=True)
-    call_failure: int = Field(ge=0, le=36)
-    complains: int = Field(ge=0, le=1)
-    subscription_length: int = Field(ge=3, le=47)
-    charge_amount: int = Field(ge=0, le=10)
-    seconds_of_use: int = Field(ge=0, le=17090)
-    frequency_of_use: int = Field(ge=0, le=255)
-    frequency_of_sms: int = Field(ge=0, le=522)
-    distinct_called_numbers: int = Field(ge=0, le=97)
-    tariff_plan: int = Field(ge=1, le=2)
 
 
 class Artifact(BaseModel):
@@ -285,6 +272,7 @@ def create_app() -> FastAPI:
     async def version():
         return {
             "api": app.version,
+            "revision": os.getenv("RENDER_GIT_COMMIT"),
             "model": available()["version"],
             "threshold": available()["threshold"],
         }

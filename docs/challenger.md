@@ -6,7 +6,7 @@ On the same 640 validation rows (568 groups), AP improved from .7484 to .9163. T
 
 The selected configuration used 15 leaves and 80 rounds. The sigmoid was fitted on out-of-fold margins. At the validation-selected threshold .28 there were 97 true alerts, 26 false alerts and seven misses. Warm median and p95 scoring including row validation were .042 and .080 ms versus .0066 and .0070 ms for the baseline on one local run. No HTTP transport or concurrency was included.
 
-The reviewed artifact SHA-256 is d5165f33e4eef5da63e71f21aef4e40adb230df293db0d9d07ae6b948029b2b8. Compare the checksum against an independently trusted revision before loading. This is an integrity fingerprint, not a digital signature. Never load a user-provided tree. The live demo remains linear. Independent feature approval and security remediation are outstanding. The 601 holdout rows remain excluded from fitting, selection and evaluation.
+The reviewed artifact SHA-256 is d5165f33e4eef5da63e71f21aef4e40adb230df293db0d9d07ae6b948029b2b8. Compare the checksum against an independently trusted revision before loading. This is an integrity fingerprint, not a digital signature. Never load a user-provided tree. The local service remains linear. Operational feature approval and security remediation are outstanding. The 601 rows were excluded from fitting and selection and consumed once in the [historical evaluation](final-evaluation.md). Never rerun that evaluation.
 
 ![Validation diagnostics](../reports/diagnostics.png)
 

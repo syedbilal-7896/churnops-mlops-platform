@@ -1,4 +1,8 @@
 FROM grafana/grafana:13.4.1@sha256:5733544633c2af3000acf7cb689848aaa9a87f8562d15e3f27b3f0f1341263a7
 USER root
 RUN apk upgrade --no-cache
+# Restrict this metrics appliance to its one provisioned data source.
+RUN cd /usr/share/grafana/data/plugins-bundled && test -f prometheus/plugin.json && \
+    rm -rf cloudwatch grafana-azure-monitor-datasource grafana-postgresql-datasource \
+    grafana-pyroscope-datasource influxdb jaeger loki mssql mysql opentsdb stackdriver tempo zipkin
 USER 472

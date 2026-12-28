@@ -41,7 +41,13 @@ def review(cohort: Path, history: Path, cutoff: date, today: date) -> str:
 
 
 def prospective(
-    cohort: Path, history: Path, cutoff: date, today: date, attestation: Path
+    cohort: Path,
+    history: Path,
+    cutoff: date,
+    today: date,
+    attestation: Path,
+    *,
+    with_features: bool = False,
 ) -> str:
     """Check independently reviewed metadata before allowing a human audit."""
     import calendar
@@ -50,16 +56,27 @@ def prospective(
     import json
     import re
 
+    from churnops.schema import Customer
+
+    fields = list(Customer.model_fields) if with_features else []
+
+    def bounded(path, limit):
+        with path.open("rb") as f:
+            content = f.read(limit + 1)
+        if len(content) > limit:
+            raise ValueError("Intake exceeds local limit")
+        return content
+
     def unique(pairs):
         if len(pairs) != len(dict(pairs)):
             raise ValueError("Ambiguous manifest")
         return dict(pairs)
 
     try:
-        raw = cohort.read_bytes()
-        previous = history.read_bytes()
+        raw = bounded(cohort, 16_777_216)
+        previous = bounded(history, 16_777_216)
         meta = json.loads(
-            attestation.read_text(encoding="utf-8"), object_pairs_hook=unique
+            bounded(attestation, 1_048_576).decode("utf-8"), object_pairs_hook=unique
         )
         digest = hashlib.sha256(raw).hexdigest()
         if (
@@ -101,10 +118,19 @@ def prospective(
             "prediction_date",
             "label_date",
             "churn",
+            *fields,
         ]:
             return "blocked: unexpected schema"
         counts = [0, 0]
-        for key, feature, prediction, label, outcome in reader:
+        for key, feature, prediction, label, outcome, *values in reader:
+            if len(values) != len(fields) or any(
+                not re.fullmatch(r"0|[1-9][0-9]{0,4}", v) for v in values
+            ):
+                return "blocked: invalid predictor format"
+            if with_features:
+                Customer.model_validate(
+                    dict(zip(fields, map(int, values), strict=True))
+                )
             if (
                 not key.isascii()
                 or not key.isalnum()
@@ -123,6 +149,8 @@ def prospective(
                 label,
             ) or not (f <= p and cutoff < p and maturity <= l <= today):
                 return "blocked: invalid chronology"
+            if with_features and maturity != l:
+                return "blocked: incompatible horizon"
             counts[int(outcome)] += 1
         if sum(counts) < 200 or min(counts) < 30:
             return "blocked: insufficient evidence"

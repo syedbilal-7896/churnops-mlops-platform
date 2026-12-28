@@ -24,3 +24,11 @@ EVIDENTLY_DO_NOT_TRACK=1 PYTHONPATH=src /tmp/churnops-drift/bin/python monitorin
 ```
 
 The script compares the same 1,909 training records against an unchanged control and a synthetic 50% increase in call seconds, rounded and capped at the training maximum. The normalized Wasserstein distance was zero for the control and 0.4263 for the intervention. Only the latter crossed the illustrative 0.1 threshold. See reports/drift.json. This checks detector wiring on a constructed shift. It establishes neither live drift nor model degradation and cannot authorize promotion or retraining.
+
+## Recovery verification
+
+The disposable Compose project churnops_ci runs [promtool test cases](../monitoring/rules.test.yml) with controlled samples for scrape failure, delayed firing, repeated errors and resolution. [The CI-only exercise](../scripts/recovery.py) requires an initial successful scrape, stops just the worker, observes a zero, restarts it in a finally block and requires a new successful scrape. The API smoke test runs again afterwards. The drill checks availability transitions. The short outage need not last long enough to fire a real alert. No notification receiver or public service is involved.
+
+The Prometheus Dockerfile builds the two web interfaces, prometheus and promtool from source. Allow extra time, disk and memory on the first build. Start the API and Streamlit alone with make docker-up for a lighter local demonstration. Use docker compose with both files and --build to refresh the overlay.
+
+The CI recovery exercise also submits an authenticated instant query through the provisioned Grafana data source. One healthy series must return after recovery. Grafana is restricted to the bundled Prometheus integration for this project. Changing the plugin set requires a new build, full inventory and functional verification.

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Rebuilt Prometheus, limited Grafana data sources, added recovery and alert exercises, enforced prospective predictor contracts and added a disabled, approval-gated API rollout with rollback checks.
 - Added a protected API mode, body limits, prospective review checks, accessible dashboard controls, locked optional environments and CycloneDX inventories. Raised package coverage enforcement to 95%.
 
 Added verified UCI ingestion, offline regression tests and CI.

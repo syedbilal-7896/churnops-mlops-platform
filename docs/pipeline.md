@@ -4,7 +4,7 @@ Use Python 3.12. Install the application normally. Run the following from a disp
 
 ```bash
 python -m venv /tmp/churn-tools
-/tmp/churn-tools/bin/pip install dvc==3.68.0 prefect==3.9.9 socksio
+/tmp/churn-tools/bin/pip install -r locks/orchestration.txt
 /tmp/churn-tools/bin/dvc init --no-scm
 /tmp/churn-tools/bin/dvc repro challenger
 ```
@@ -18,10 +18,10 @@ The only Prefect path calls `prospective`. The legacy three-column `review` help
 For an approved future cohort, supply absolute paths to a CSV, a separately maintained history of every prior pseudonymous customer ID (one per line), the last approved cutoff and an independently reviewed JSON attestation. Avoid direct identifiers and sensitive paths. Prefect may log parameter metadata.
 
 ```bash
-/tmp/churn-tools/bin/python -m orchestration.review "$COHORT" "$HISTORY" "$CUTOFF" "$ATTESTATION"
+PYTHONPATH=src PREFECT_SERVER_ANALYTICS_ENABLED=false /tmp/churn-tools/bin/python -m orchestration.review "$COHORT" "$HISTORY" "$CUTOFF" "$ATTESTATION"
 ```
 
-Require the exact CSV header `id,feature_date,prediction_date,label_date,churn`. IDs are canonical case-sensitive ASCII letters and digits. Each must be unique and unseen. Dates are YYYY-MM-DD. The latest feature availability must precede or equal prediction, prediction must follow the cutoff, and the binary outcome must be observed at least three calendar months later and by the local run date. Month ends clamp to the last valid day. At least 200 records and 30 examples of each class are provisional filters, without a power guarantee.
+Require the exact CSV header `id,feature_date,prediction_date,label_date,churn,call_failure,complains,subscription_length,charge_amount,seconds_of_use,frequency_of_use,frequency_of_sms,distinct_called_numbers,tariff_plan`. IDs are canonical case-sensitive ASCII letters and digits. Each must be unique and unseen. Dates are YYYY-MM-DD. The latest feature availability must precede or equal prediction, prediction must follow the cutoff, and the binary outcome must be observed exactly three calendar months later and by the local run date. Month ends clamp to the last valid day. At least 200 records and 30 examples of each class are provisional filters, without a power guarantee.
 
 The attestation contains exactly these keys.
 
@@ -33,3 +33,9 @@ The attestation contains exactly these keys.
 An authorized data steward must protect and approve the manifest and ensure the prior ledger is complete. Hashes detect changes relative to that manifest but do not authenticate its author or prove permission. No unsigned self-approval is appropriate. The static UCI benchmark cannot establish historical identity or timing. Missing evidence blocks intake. Even a successful result requires independent human review of provenance, permission and feature availability. The CLI prints the decision. A successful flow execution can still mean a blocked cohort.
 
 Run `python -m pytest -q tests/test_orchestration.py` for synthetic positive and negative controls. The month-end example uses November 30 prediction and February 28 maturity in a nonleap year.
+
+## Full-contract intake
+
+The Prefect entry point always sets with_features=True. It validates the same strict integer fields and input bounds as the API using churnops.schema.Customer. Use decimal digits with no leading zeroes except zero itself. The label date represents the target date, not the later date on which a file was delivered. The older metadata-only function remains for preliminary checks and cannot approve an actual cohort. The UTF-8 CSV and ASCII history are bounded at 16 MiB each, the JSON manifest at 1 MiB. The digest covers every field, including predictors. Test with synthetic data only.
+
+Two isolated Prefect executions rejected 199 synthetic rows and routed 200 valid synthetic rows to human review. Neither fitted a model. The reviewer must separately validate the nine-month observation window, individual feature timestamps, customer identity mapping, population change, consent and legal basis. The source benchmark lacks subscriber keys. Exact predictor grouping cannot prove independence from that cohort.

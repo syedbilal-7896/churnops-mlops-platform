@@ -11,7 +11,12 @@ from orchestration.gate import prospective
 @flow(name="ChurnOps cohort review", persist_result=False)
 def assess(cohort: str, history: str, cutoff: date, attestation: str) -> str:
     return task(prospective, persist_result=False)(
-        Path(cohort), Path(history), cutoff, date.today(), Path(attestation)
+        Path(cohort),
+        Path(history),
+        cutoff,
+        date.today(),
+        Path(attestation),
+        with_features=True,
     )
 
 

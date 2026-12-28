@@ -4,7 +4,7 @@ WORKDIR /app
 COPY locks/dashboard.txt /tmp/runtime.txt
 RUN python -m pip install --no-cache-dir --upgrade pip==26.3.1 && python -m pip install --only-binary=:all: --no-binary=watchdog --no-cache-dir -r /tmp/runtime.txt && pip check && python -m pip uninstall -y pip
 RUN python -c "import importlib.util as u; assert u.find_spec('pip') is None"
-COPY src/churnops/__init__.py src/churnops/api.py src/churnops/data.py src/churnops/ingestion.py /app/churnops/
+COPY src/churnops/__init__.py src/churnops/schema.py src/churnops/api.py src/churnops/data.py src/churnops/ingestion.py /app/churnops/
 COPY dashboard/app.py dashboard/app.py
 COPY reports/models.csv reports/models.csv
 COPY artifacts/model.json artifacts/model.json
