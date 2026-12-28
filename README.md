@@ -1,6 +1,8 @@
 # ChurnOps
 **Production-Grade Customer Churn Prediction and Automated Machine Learning Lifecycle Management**
 
+**Offline result** · The frozen LightGBM challenger identified 80 of 87 churn cases with 33 false alarms on 601 held-out records. [Evaluation and limitations](docs/final-evaluation.md) · [Security review](https://github.com/syedbilal-7896/churnops-mlops-platform/issues/6)
+
 Which subscribers might leave within the next three months? ChurnOps is building a reproducible benchmark to evaluate that question before serving predictions.
 
 **Local research demo** · Python 3.12 · CPU · [CI](https://github.com/syedbilal-7896/churnops-mlops-platform/actions/workflows/ci.yml) · [Roadmap](ROADMAP.md)
@@ -35,7 +37,7 @@ make install data validate lint test
 make evaluate
 ```
 
-Run `make serve` and `make dashboard` in separate activated terminals. See the [API examples](docs/api-guide.md) and [dashboard walkthrough](docs/dashboard.md). For Compose use `make docker-up` after intake and `make docker-down` to stop. Use `make train` only in a working copy to rebuild reports and replace the local demo. The holdout remains sealed.
+Run `make serve` and `make dashboard` in separate activated terminals. See the [API examples](docs/api-guide.md) and [dashboard walkthrough](docs/dashboard.md). For Compose use `make docker-up` after intake and `make docker-down` to stop. Use `make train` only in a working copy to rebuild reports and replace the local demo. The one-time evaluation is complete. Do not rerun it.
 
 ```mermaid
 flowchart TD
@@ -43,7 +45,7 @@ flowchart TD
   B --> C[Group by nine inputs]
   C --> D[Training folds]
   C --> E[Validation]
-  C --> F[Sealed test]
+  C --> F[Archived evaluation]
   D --> G[Candidate comparison]
   E --> G
   D --> H[Calibrated linear model]
@@ -66,4 +68,4 @@ Syed Bilal Hussain · [MIT for original code](LICENSE). [Iranian Churn](https://
 
 ![Validation attribution, calibration and learning curve](reports/diagnostics.png)
 
-The calibrated review candidate reached .9163 validation AP. It beat the portable baseline but fell short of the earlier default LightGBM experiment. Serving remains unchanged and the holdout stays sealed.
+The calibrated review candidate reached .9163 validation AP. It beat the portable baseline but fell short of the earlier default LightGBM experiment. Serving remains unchanged and the holdout evaluation is archived.

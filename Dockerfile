@@ -1,4 +1,5 @@
 FROM python:3.12-alpine AS api
+RUN apk upgrade --no-cache
 WORKDIR /app
 COPY locks/api.txt /tmp/runtime.txt
 RUN pip install --only-binary=:all: --no-cache-dir -r /tmp/runtime.txt && pip check

@@ -1,3 +1,3 @@
-# Review checkpoint
+# Release checkpoint
 
-See docs/challenger.md and docs/development-log.md. Local evaluation, rollback rehearsal and 40 tests passed. CI and security inventory must be verified on the PR. No live promotion. Prioritize dependency remediation, independent feature-time review, service security and hosted rollback. Keep holdout sealed pending scientific review. Do not repeat tuning against validation.
+PR #5 is blocked by issue #6. The historical test was consumed under protocol 3. Never rerun it. See docs/final-evaluation.md. Resolve dependency and OS advisories, verify clean assurance and CI, then review the PR. No public deployment or release until all gates pass. Future research requires fresh data.
