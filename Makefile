@@ -1,3 +1,5 @@
+export MLFLOW_DISABLE_TELEMETRY := true
+export DO_NOT_TRACK := 1
 .PHONY: install data test lint
 install:
 	python -m pip install -r requirements-dev.txt

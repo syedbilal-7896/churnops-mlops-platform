@@ -1,0 +1,31 @@
+# Prometheus v3.17.0 upstream source, with a local security rebuild suffix.
+FROM golang:1.27.5-bookworm@sha256:d545147393d9f53226bb60624f0f53a6173493c9d3eb456ec800e15b9152036e AS source
+WORKDIR /src
+ADD --checksum=sha256:b6bb29827b35b44c6c14114111fc6a956ee9c712d84c40b2cfe7793d4119fb24 https://codeload.github.com/prometheus/prometheus/tar.gz/09044a3c117f4690a75518ae0ef591a9c7181939 /tmp/src.tgz
+RUN tar xzf /tmp/src.tgz --strip-components=1 && test "$(cat VERSION)" = 3.17.0
+
+FROM node:24.21.0-bookworm@sha256:3d27e5c11e5786e309ec3e03f93ae536eb36e6e5eb3714d5eb3300a36157add0 AS assets
+WORKDIR /src/web/ui
+COPY --from=source /src/web/ui/ ./
+ENV CI=true
+RUN npm install -g pnpm@12.31.0 && pnpm install --frozen-lockfile && cd react-app && pnpm install --frozen-lockfile
+RUN CI="" pnpm run build
+
+FROM source AS build
+ENV CGO_ENABLED=0 GOTOOLCHAIN=local
+RUN go mod edit -require=golang.org/x/net@v0.64.0 -require=golang.org/x/crypto@v0.60.0 && go mod download && go mod verify
+COPY --from=assets /src/web/ui/static/ web/ui/static/
+RUN ./scripts/compress_assets.sh && go build -trimpath -mod=readonly -tags=netgo,builtinassets \
+    -ldflags="-X github.com/prometheus/common/version.Version=3.17.0+churnops.1 -X github.com/prometheus/common/version.Revision=09044a3c117f4690a75518ae0ef591a9c7181939" \
+    -o /out/ ./cmd/prometheus ./cmd/promtool && go version -m /out/prometheus && go version -m /out/promtool
+
+FROM alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
+RUN apk upgrade --no-cache && apk add --no-cache ca-certificates && mkdir /prometheus && chown 65534:65534 /prometheus
+COPY --from=build /out/ /bin/
+COPY --from=source /src/LICENSE /src/NOTICE /
+COPY --from=source /src/documentation/examples/prometheus.yml /etc/prometheus/prometheus.yml
+USER 65534:65534
+WORKDIR /prometheus
+EXPOSE 9090
+ENTRYPOINT ["/bin/prometheus"]
+CMD ["--config.file=/etc/prometheus/prometheus.yml","--storage.tsdb.path=/prometheus"]
