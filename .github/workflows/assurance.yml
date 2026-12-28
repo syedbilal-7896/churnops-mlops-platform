@@ -1,12 +1,13 @@
 name: Assurance
-on:
-  push:
-    branches: [main, feat/challenger-review]
-  workflow_dispatch:
+on: [push, workflow_dispatch]
 permissions:
   contents: read
 jobs:
   inventory:
+    strategy:
+      fail-fast: false
+      matrix:
+        role: [api, dashboard, development]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -15,21 +16,28 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install pip-audit==2.10.1
-      - run: docker build -t churnops:audit .
       - name: Inventory image vulnerabilities
+        if: matrix.role != 'development'
         run: |
+          file=Dockerfile
+          if [[ "${{ matrix.role }}" == dashboard ]]; then file=Dockerfile.dashboard; fi
+          docker build -f "$file" -t churnops:audit .
+          docker run --rm churnops:audit python -c "import importlib.util as u; assert not u.find_spec('lightgbm') and not u.find_spec('churnops.train')"
           docker save churnops:audit -o /tmp/image.tar
           docker run --rm -v /tmp/image.tar:/image.tar:ro aquasec/trivy:0.69.3 image --scanners vuln --format json --input /image.tar > image.json
       - name: Inventory Python dependencies
         if: always()
-        run: pip-audit --no-deps --disable-pip -r requirements-dev.txt -f json -o dependencies.json
+        run: |
+          lock=locks/${{ matrix.role }}.txt
+          if [[ "${{ matrix.role }}" == development ]]; then lock=requirements-dev.txt; fi
+          pip-audit --no-deps --disable-pip -r "$lock" -f json -o dependencies.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: security-inventory
+          name: security-inventory-${{ matrix.role }}
           path: |
             dependencies.json
             image.json
       - name: Reject high or critical image findings
-        if: always()
-        run: jq -e '[.Results[]?.Vulnerabilities[]? | select(.Severity=="CRITICAL" or .Severity=="HIGH")] | length == 0' image.json
+        if: always() && matrix.role != 'development'
+        run: jq -e '(.Results | length > 0) and ([.Results[]?.Vulnerabilities[]? | select(.Severity=="CRITICAL" or .Severity=="HIGH")] | length == 0)' image.json

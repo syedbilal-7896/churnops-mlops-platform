@@ -1,7 +1,7 @@
 services:
   api:
     build: .
-    image: churnops:local
+    image: churnops-api:local
     ports: ["127.0.0.1:8000:8000"]
     environment:
       CHURNOPS_API_KEY: ${CHURNOPS_API_KEY:-}
@@ -10,8 +10,10 @@ services:
       interval: 5s
       retries: 12
   dashboard:
-    image: churnops:local
-    pull_policy: never
+    build:
+      context: .
+      dockerfile: Dockerfile.dashboard
+    image: churnops-dashboard:local
     depends_on:
       api:
         condition: service_healthy

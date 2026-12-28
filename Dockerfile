@@ -1,11 +1,9 @@
-FROM python:3.12-slim
+FROM python:3.12-alpine AS api
 WORKDIR /app
-COPY requirements-dev.txt .
-RUN pip install --no-cache-dir -c requirements-dev.txt fastapi uvicorn prometheus-client streamlit numpy pandas plotly
-COPY src src
-COPY dashboard dashboard
-COPY reports reports
-COPY artifacts artifacts
-ENV PYTHONPATH=/app/src HOME=/tmp OPENBLAS_NUM_THREADS=1
+COPY locks/api.txt /tmp/runtime.txt
+RUN pip install --only-binary=:all: --no-cache-dir -r /tmp/runtime.txt && pip check
+COPY src/churnops/__init__.py src/churnops/api.py /app/churnops/
+COPY artifacts/model.json /app/artifacts/model.json
+ENV HOME=/tmp PYTHONDONTWRITEBYTECODE=1 CHURNOPS_SHA256=4099156b50740e196240d1048b21fc341d9165d0c69b069485bf1a72b3a69a10
 USER 10001
-CMD ["uvicorn","churnops.api:app","--host","0.0.0.0","--port","8000"]
+CMD ["uvicorn","churnops.api:app","--host","0.0.0.0","--port","8000","--no-access-log"]
