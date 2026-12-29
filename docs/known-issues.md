@@ -3,7 +3,7 @@
 1. Release blocker. No independent time cohort or confirmed capture timestamps. The historical holdout has been consumed. Require a fresh dated cohort.
 2. Release blocker. Public serving needs gateway limits, protected metrics, hosting authorization, image and dependency scans and rollback drills. The local API throttle is process-wide.
 3. High. Local registry only. No automatic promotion. Rebuilding locally replaces the demo. Retain the last verified Git version.
-4. Medium. Replace deprecated Starlette httpx test adapter when compatible. Retain static typing checks.
+4. Test client migration completed. Keep httpx2 in the development lock for Starlette TestClient and retain httpx for the asynchronous transport and benchmark. Verify both paths on dependency updates.
 5. Medium. Simulated drift only. No longitudinal labels, retraining scheduler or hosted Grafana. No DVC remote. The immutable small UCI source currently uses pinned digest plus split manifest.
 
 ## Release gate

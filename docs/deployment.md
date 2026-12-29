@@ -25,3 +25,7 @@ The workflow is for subsequent updates of an **existing** approved API demo. It 
 5. A confirmed new revision that fails the canary triggers a redeploy of the reviewed prior SHA. Verify the restored service. Even a successful recovery fails the release job. A queued response, unknown revision, connection loss or timeout needs manual inspection. Do not blindly retry a hook. Rebuilding a prior commit is weaker than restoring an immutable image, because OS updates may change. Retain approved images before production.
 
 Run `python -m pytest -q tests/test_rollout.py` locally. The tests use in-process requests and simulated provider responses. They cannot establish hosted availability, pricing or rollback time.
+
+### Artifact compatibility
+
+The protected smoke test and rollout preflight require the pinned linear-v1 SHA-256 as well as the model name and threshold. Compare the approved pin in `scripts/smoke.py` against the reviewed frozen manifest. The previous deployment, proposed revision and restored revision must all expose this same artifact identity in `/version`. A missing or different digest stops the probe before authenticated scoring. Older services without this field cannot bootstrap this workflow. Require a separately reviewed initial installation. This is an application-only rollout contract. A future model change needs separate governance, data and revision-specific canaries.

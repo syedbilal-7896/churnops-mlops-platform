@@ -39,3 +39,9 @@ Reproduced the baseline locally. The seven Assurance artifacts still showed thre
 ### Docker identity correction
 
 The first live [Assurance check](https://github.com/syedbilal-7896/churnops-mlops-platform/actions/runs/52445592280) rejected the API image despite a clean vulnerability scan. BuildKit's index digest matched Docker's top-level ID, while Trivy reported the Linux configuration digest. Compare the [OCI image configuration](https://github.com/opencontainers/image-spec/blob/main/config.md) from the same exported tar with both reports. Reject mismatched layer order, ambiguous platform selection and unexpected configuration digests. Seven archive fixtures cover both supported naming layouts and rejection paths.
+
+## Serving identity and test adapter
+
+At 0b0f263 the rollout checked the revision, model label, threshold and a synthetic score. Those values cannot uniquely identify an artifact. Added a startup snapshot digest and required the frozen linear model pin for both deployment directions. Test cases cover a changed file across a restart and two rejected probe responses. The serving artifact and historical evidence are unchanged.
+
+Installed httpx2, httpcore2 and truststore only in development. The 21 previous API and rollout tests passed with this adapter. All 24 focused tests now pass with Starlette deprecations treated as errors. Keep the existing httpx dependency for independent asynchronous tests. No hosting was enabled.

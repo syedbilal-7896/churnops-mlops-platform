@@ -99,3 +99,7 @@ neither distributed quotas nor per-client identities.
 
 See the [local performance study](performance-report.md) for reproducible
 synthetic requests and measurement limitations.
+
+### Serving identity
+
+`GET /version` includes `artifact_sha256`, the SHA-256 of the exact JSON bytes parsed at worker startup. An on-disk replacement does not change the loaded snapshot. Restart workers after a reviewed update and verify the expected digest on every instance. A local threshold override changes the decision policy without changing those bytes, so check the threshold separately. Protected mode forbids overrides. A checksum is not a signature.

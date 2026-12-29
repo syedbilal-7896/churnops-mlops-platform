@@ -151,3 +151,19 @@ def test_redacted_failure(artifact, monkeypatch, caplog):
         assert r.status_code == 500
         assert "private customer" not in r.text + caplog.text
         assert r.headers["X-Request-ID"] in caplog.text
+
+
+def test_version_identifies_loaded_snapshot(artifact):
+    expected = sha256(artifact.read_bytes()).hexdigest()
+    with TestClient(create_app()) as client:
+        artifact.write_text(json.dumps(MODEL | {"intercept": 2}))
+        assert client.get("/version").json()["artifact_sha256"] == expected
+        assert (
+            client.post("/predict", json=ROW).json()["probability"]
+            == score(ROW, MODEL)["probability"]
+        )
+    with TestClient(create_app()) as restarted:
+        assert (
+            restarted.get("/version").json()["artifact_sha256"]
+            == sha256(artifact.read_bytes()).hexdigest()
+        )

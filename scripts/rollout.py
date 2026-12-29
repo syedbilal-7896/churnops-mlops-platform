@@ -8,7 +8,7 @@ import time
 from urllib.error import HTTPError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
-from scripts.smoke import ROW
+from scripts.smoke import APPROVED_DIGEST, ROW
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -49,6 +49,8 @@ def validate(base, hook, key, candidate, prior):
 
 def verify(base, key, sha, request=call):
     version = request(base + "/version")
+    if version.get("artifact_sha256") != APPROVED_DIGEST:
+        raise RuntimeError("Unexpected serving artifact")
     if (version.get("revision"), version.get("model"), version.get("threshold")) != (
         sha,
         "linear-v1",

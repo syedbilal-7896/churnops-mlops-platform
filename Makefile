@@ -7,7 +7,7 @@ install:
 data:
 	churnops
 test:
-	python -m pytest -q --cov=churnops --cov-fail-under=95
+	python -m pytest -q -W error::starlette.exceptions.StarletteDeprecationWarning --cov=churnops --cov-fail-under=95
 lint:
 	ruff check src tests dashboard scripts orchestration
 	ruff format --check src tests dashboard scripts orchestration

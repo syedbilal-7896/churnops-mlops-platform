@@ -120,14 +120,15 @@ def read_model(path: Path) -> dict | None:
     try:
         raw = path.read_bytes()
         expected = os.getenv("CHURNOPS_SHA256")
-        if expected and hashlib.sha256(raw).hexdigest() != expected:
+        digest = hashlib.sha256(raw).hexdigest()
+        if expected and digest != expected:
             raise ValueError("Checksum mismatch")
         model = Artifact.model_validate_json(raw)
         if override := os.getenv("CHURNOPS_THRESHOLD"):
             model = Artifact.model_validate(
                 {**model.model_dump(), "threshold": float(override)}
             )
-        return model.model_dump()
+        return {**model.model_dump(), "artifact_sha256": digest}
     except (OSError, ValueError):
         log.warning("artifact unavailable or incompatible")
         return None
@@ -274,6 +275,7 @@ def create_app() -> FastAPI:
             "api": app.version,
             "revision": os.getenv("RENDER_GIT_COMMIT"),
             "model": available()["version"],
+            "artifact_sha256": available()["artifact_sha256"],
             "threshold": available()["threshold"],
         }
 

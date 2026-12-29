@@ -110,3 +110,13 @@ def test_no_untrusted_deployment():
     ):
         assert check in job["if"]
     assert "ci.yml assurance.yml" in job["steps"][1]["run"]
+
+
+@pytest.mark.parametrize("extra", [{}, {"artifact_sha256": "0" * 64}])
+def test_wrong_artifact_stops_before_sending_credentials(extra):
+    request = Mock(
+        return_value={"revision": NEW, "model": "linear-v1", "threshold": 0.18, **extra}
+    )
+    with pytest.raises(RuntimeError, match="serving artifact"):
+        verify(BASE, KEY, NEW, request)
+    request.assert_called_once_with(BASE + "/version")

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Verify the loaded artifact digest during application rollouts and use the supported Starlette test adapter.
 - Require complete audit coverage of locked Python packages and bind image scans and SBOMs to the same Docker build.
 - Verify the frozen evidence manifest before registry rehearsal, record recovery decisions and plan independent cohort precision.
 - Rebuilt Prometheus, limited Grafana data sources, added recovery and alert exercises, enforced prospective predictor contracts and added a disabled, approval-gated API rollout with rollback checks.

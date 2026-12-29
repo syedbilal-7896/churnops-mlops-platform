@@ -5,6 +5,8 @@ import os
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
+APPROVED_DIGEST = "4099156b50740e196240d1048b21fc341d9165d0c69b069485bf1a72b3a69a10"
+
 ROW = {
     "call_failure": 1,
     "complains": 0,
@@ -42,6 +44,8 @@ if __name__ == "__main__":
     check("health")
     check("ready")
     info = check("version")
+    if info.get("artifact_sha256") != APPROVED_DIGEST:
+        raise RuntimeError("Unexpected serving artifact")
     if info["model"] != "linear-v1" or info["threshold"] != 0.18:
         raise RuntimeError("Unexpected model configuration")
     check("metrics", authenticated=False, status=401)

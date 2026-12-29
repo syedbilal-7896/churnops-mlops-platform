@@ -15,3 +15,7 @@ Frozen input verification and isolated registry journaling are now part of CI. M
 ## 2026-12-29 · Day 2
 
 The [inventory check](scripts/inventory.py) and 26 regression tests now cover lock reconciliation, image identity and missing scanner targets. Local Ruff and 137 tests passed with 96.13% package statement coverage. Coverage measures src/churnops and excludes standalone scripts. [PR #5](https://github.com/syedbilal-7896/churnops-mlops-platform/pull/5) tracks CI evidence. Keep #6 open until patched dependencies and all scanner gates pass. No independent cohort or operational approval yet.
+
+## Protected rollout preflight
+
+The loaded artifact now identifies itself by SHA-256. Both rollout directions and the protected smoke test require the reviewed linear artifact. Local checks passed with 140 tests, 96.14% package coverage, Ruff and mypy. Starlette TestClient uses the new development-only adapter. The deployment switch remains off pending #6 and independent review.
