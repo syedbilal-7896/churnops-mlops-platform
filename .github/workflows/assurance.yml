@@ -40,8 +40,9 @@ jobs:
             if [[ "$role" == dashboard ]]; then docker run --rm churnops:audit python -c "import streamlit, pyarrow, pandas, plotly, churnops.api"; fi
           fi
           docker image inspect churnops:audit --format '{{.Size}}'
-          docker image inspect churnops:audit --format '{{.Id}}' > image-id.txt
+          docker image inspect churnops:audit --format '{{json .RootFS.Layers}}' > layers.json
           docker save churnops:audit -o /tmp/image.tar
+          python scripts/image_identity.py /tmp/image.tar layers.json > image-id.txt
           docker run --rm -v /tmp/image.tar:/image.tar:ro aquasec/trivy:0.69.3@sha256:bcc376de8d77cfe086a917230e818dc9f8528e3c852f7b1aff648949b6258d1c image --scanners vuln --format json --input /image.tar > image.json
           docker run --rm -v /tmp/image.tar:/image.tar:ro aquasec/trivy:0.69.3@sha256:bcc376de8d77cfe086a917230e818dc9f8528e3c852f7b1aff648949b6258d1c image --scanners vuln --format cyclonedx --input /image.tar > sbom.json
       - name: Inventory Python dependencies
@@ -57,6 +58,7 @@ jobs:
           path: |
             dependencies.json
             image.json
+            layers.json
             image-id.txt
             sbom.json
       - name: Verify scan completeness and image identity

@@ -14,4 +14,4 @@ Frozen input verification and isolated registry journaling are now part of CI. M
 
 ## 2026-12-29 · Day 2
 
-The [inventory check](scripts/inventory.py) and 19 regression tests now cover lock reconciliation, image identity and missing scanner targets. Local Ruff and 130 tests passed with 96.13% package statement coverage. Coverage measures src/churnops and excludes standalone scripts. [PR #5](https://github.com/syedbilal-7896/churnops-mlops-platform/pull/5) tracks CI evidence. Keep #6 open until patched dependencies and all scanner gates pass. No independent cohort or operational approval yet.
+The [inventory check](scripts/inventory.py) and 26 regression tests now cover lock reconciliation, image identity and missing scanner targets. Local Ruff and 137 tests passed with 96.13% package statement coverage. Coverage measures src/churnops and excludes standalone scripts. [PR #5](https://github.com/syedbilal-7896/churnops-mlops-platform/pull/5) tracks CI evidence. Keep #6 open until patched dependencies and all scanner gates pass. No independent cohort or operational approval yet.

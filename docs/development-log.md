@@ -35,3 +35,7 @@ Reproduced the 91-test baseline. Added frozen manifest checks, an isolated regis
 Reviewed 3bae5c5 on PR #5. [Push](https://github.com/syedbilal-7896/churnops-mlops-platform/actions/runs/52364146742) and [PR](https://github.com/syedbilal-7896/churnops-mlops-platform/actions/runs/52364153640) CI each passed 111 tests and verified eight frozen files, sandbox alias restoration and fresh scrapes after restarts. The PR runner measured 14.39 seconds for Prometheus and 14.44 seconds for Grafana. These single-run timings include waiting for a scrape.
 
 Reproduced the baseline locally. The seven Assurance artifacts still showed three failing roles. Added strict audit collection, comparisons to the lock files and independent Docker ID capture. [Audit procedure](security-audit.md) explains replay and trust boundaries. No training, historical scoring, alias change outside rehearsal or deployment.
+
+### Docker identity correction
+
+The first live [Assurance check](https://github.com/syedbilal-7896/churnops-mlops-platform/actions/runs/52445592280) rejected the API image despite a clean vulnerability scan. BuildKit's index digest matched Docker's top-level ID, while Trivy reported the Linux configuration digest. Compare the [OCI image configuration](https://github.com/opencontainers/image-spec/blob/main/config.md) from the same exported tar with both reports. Reject mismatched layer order, ambiguous platform selection and unexpected configuration digests. Seven archive fixtures cover both supported naming layouts and rejection paths.
