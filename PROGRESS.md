@@ -11,3 +11,7 @@ At 689da0d the [push CI](https://github.com/syedbilal-7896/churnops-mlops-platfo
 91 local tests passed at 96.13% package statement coverage. Prometheus passed [Assurance](https://github.com/syedbilal-7896/churnops-mlops-platform/actions/runs/52358286603) at 0efc75e. Check the latest PR workflow evidence for Grafana and the end-to-end recovery drill. Keep the API deployment switch disabled. Next steps are signed plugin and Python dependency fixes, clean inventories, independent review and a supervised free-host rehearsal.
 
 Frozen input verification and isolated registry journaling are now part of CI. Monitoring probes require a new scrape after restarting each collector or dashboard. See [cohort design](docs/external-validation.md) before requesting independent outcomes. Keep #4 and #6 open pending independent evidence, security fixes and review.
+
+## 2026-12-29 · Day 2
+
+The [inventory check](scripts/inventory.py) and 19 regression tests now cover lock reconciliation, image identity and missing scanner targets. Local Ruff and 130 tests passed with 96.13% package statement coverage. Coverage measures src/churnops and excludes standalone scripts. [PR #5](https://github.com/syedbilal-7896/churnops-mlops-platform/pull/5) tracks CI evidence. Keep #6 open until patched dependencies and all scanner gates pass. No independent cohort or operational approval yet.

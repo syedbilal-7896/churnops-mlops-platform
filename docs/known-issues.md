@@ -22,4 +22,4 @@ The pip upgrade removed the six direct installer findings but exposed three more
 
 ## Active status · supersedes earlier image counts
 
-See [post-rebuild evidence](security-audit.md). Outstanding items are the Python advisories, Go dependencies embedded in both monitoring tools, independent cohort evidence and hosted verification. Avoid serving unreviewed artifacts. The historical study is closed.
+See [post-rebuild evidence](security-audit.md). Outstanding items are the Python advisories, Go dependencies in the Grafana Prometheus plugin, independent cohort evidence and hosted verification. Avoid serving unreviewed artifacts. The historical study is closed.

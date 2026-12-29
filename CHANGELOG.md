@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Require complete audit coverage of locked Python packages and bind image scans and SBOMs to the same Docker build.
 - Verify the frozen evidence manifest before registry rehearsal, record recovery decisions and plan independent cohort precision.
 - Rebuilt Prometheus, limited Grafana data sources, added recovery and alert exercises, enforced prospective predictor contracts and added a disabled, approval-gated API rollout with rollback checks.
 - Added a protected API mode, body limits, prospective review checks, accessible dashboard controls, locked optional environments and CycloneDX inventories. Raised package coverage enforcement to 95%.

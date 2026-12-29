@@ -40,6 +40,7 @@ jobs:
             if [[ "$role" == dashboard ]]; then docker run --rm churnops:audit python -c "import streamlit, pyarrow, pandas, plotly, churnops.api"; fi
           fi
           docker image inspect churnops:audit --format '{{.Size}}'
+          docker image inspect churnops:audit --format '{{.Id}}' > image-id.txt
           docker save churnops:audit -o /tmp/image.tar
           docker run --rm -v /tmp/image.tar:/image.tar:ro aquasec/trivy:0.69.3@sha256:bcc376de8d77cfe086a917230e818dc9f8528e3c852f7b1aff648949b6258d1c image --scanners vuln --format json --input /image.tar > image.json
           docker run --rm -v /tmp/image.tar:/image.tar:ro aquasec/trivy:0.69.3@sha256:bcc376de8d77cfe086a917230e818dc9f8528e3c852f7b1aff648949b6258d1c image --scanners vuln --format cyclonedx --input /image.tar > sbom.json
@@ -48,7 +49,7 @@ jobs:
         run: |
           lock=locks/${{ matrix.role }}.txt
           if [[ "${{ matrix.role }}" == development ]]; then lock=requirements-dev.txt; fi
-          pip-audit --no-deps --disable-pip -r "$lock" -f json -o dependencies.json
+          pip-audit --strict --no-deps --disable-pip -r "$lock" -f json -o dependencies.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
@@ -56,7 +57,11 @@ jobs:
           path: |
             dependencies.json
             image.json
+            image-id.txt
             sbom.json
+      - name: Verify scan completeness and image identity
+        if: always()
+        run: python scripts/inventory.py "${{ matrix.role }}"
       - name: Reject high or critical image findings
         if: always() && contains(fromJSON('["api","dashboard","prometheus","grafana"]'), matrix.role)
         run: jq -e '(.Results | length > 0) and ([.Results[]?.Vulnerabilities[]? | select(.Severity=="CRITICAL" or .Severity=="HIGH")] | length == 0)' image.json

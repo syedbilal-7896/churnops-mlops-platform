@@ -50,3 +50,15 @@ The [Prometheus plugin catalog](https://grafana.com/api/plugins/prometheus/versi
 [Assurance 52360254583](https://github.com/syedbilal-7896/churnops-mlops-platform/actions/runs/52360254583) produced four SBOMs. No critical entries remained. Grafana fell to six high and three medium entries in the required plugin. Dashboard retained a medium Pillow entry. API and Prometheus had no reported image findings. Python inventories failed for dashboard and development. See [issue 6](https://github.com/syedbilal-7896/churnops-mlops-platform/issues/6) for advisory IDs and fix targets.
 
 The next registry check still returned LightGBM 4.7.0, Pillow 13.0.0, Grafana 13.4.1, signed catalog plugin 13.3.2 and Prometheus 3.17.0. No supported upgrade was identified. Removing Streamlit alone would leave Pillow in the research environment through Matplotlib. No framework migration or signature exception is justified by these results. Keep rechecking upstream. A future release must repeat inventories against its own revision.
+
+## Day 2 · Verify what was scanned
+
+A successful scanner process alone cannot prove that all intended packages were audited. [Assurance](../.github/workflows/assurance.yml) retains the dependency and high/critical gates and adds a separate [inventory check](../scripts/inventory.py) that runs even when a scanner reports findings.
+
+- Five Python roles require exact pins. Compare normalized distribution names and exact versions, including multiplicity. Reject skips, missing results, extras, duplicates and malformed pins. Follow [PyPA name normalization](https://packaging.python.org/en/latest/specifications/name-normalization/) and use [pip-audit strict collection](https://github.com/pypa/pip-audit).
+- Four image roles record the local Docker image ID before export. Both Trivy JSON and CycloneDX metadata must match that ID. Require OS results and the expected application scanner targets. API and dashboard PyPI components must match their runtime locks. Prometheus, promtool, Grafana and the required Linux amd64 Prometheus plugin must appear in their respective Go scans and component lists.
+- The image ID is a local configuration digest. It does not authenticate the publisher, establish a registry manifest digest or prove the absence of unrecognized components. Review the target paths and scanner schema when changing platforms or tools.
+
+To reproduce, check out the audited revision, unpack each role's Assurance artifact into its own directory and run e.g. `python scripts/inventory.py api --directory /tmp/churnops-audit/api`. Never mix runs. A mismatch requires inspection and a fresh scan. Do not reconstruct missing IDs as release evidence.
+
+The [prior run](https://github.com/syedbilal-7896/churnops-mlops-platform/actions/runs/52364146734) covered 15 API, 43 dashboard, 121 development, 80 drift and 171 orchestration pins. For local parser testing only, its image report supplied a fixture ID to compare the paired SBOM. It lacked independent Docker ID capture. See PR #5 for the first live comparison.

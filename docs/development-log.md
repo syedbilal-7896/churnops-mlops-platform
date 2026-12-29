@@ -29,3 +29,9 @@ Baseline reproduced with telemetry disabled (64 tests, 96.12%). Both CI events p
 ## Evidence preservation and prospective study planning
 
 Reproduced the 91-test baseline. Added frozen manifest checks, an isolated registry review journal, monitoring restart probes and a [prospective sample-size analysis](external-validation.md). A local rehearsal verified eight frozen inputs and restored champion version 1 after a sandbox transition to version 2. The three external alternatives lacked evidence of comparable independent outcomes. The 200-record intake floor remains a review filter. See PR 5 for revision-specific CI and recovery results.
+
+## 2026-12-29 · Day 2 · Assurance coverage
+
+Reviewed 3bae5c5 on PR #5. [Push](https://github.com/syedbilal-7896/churnops-mlops-platform/actions/runs/52364146742) and [PR](https://github.com/syedbilal-7896/churnops-mlops-platform/actions/runs/52364153640) CI each passed 111 tests and verified eight frozen files, sandbox alias restoration and fresh scrapes after restarts. The PR runner measured 14.39 seconds for Prometheus and 14.44 seconds for Grafana. These single-run timings include waiting for a scrape.
+
+Reproduced the baseline locally. The seven Assurance artifacts still showed three failing roles. Added strict audit collection, comparisons to the lock files and independent Docker ID capture. [Audit procedure](security-audit.md) explains replay and trust boundaries. No training, historical scoring, alias change outside rehearsal or deployment.
