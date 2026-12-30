@@ -10,3 +10,7 @@
 Preserve a read-only copy of the last approved source, image digests, locks, model JSON, split manifest and local registry database with its artifact directory. Stop writers before copying SQLite. Keep secrets separate and restore only to a clean isolated host. The current sandbox and telemetry storage are disposable. No backup service or recovery objective has been verified.
 
 Use a separate worktree at the approved commit. Verify checksums, run intake and validation, then rebuild the local stack following the deployment guide. Restore prior image digests when available. Check /health, /ready and /version. With protected mode and the matching environment key run `python scripts/smoke.py`. Require successful synthetic single, batch and explanation parity plus rejection of unauthorized requests. Verify the Prometheus target and Grafana database after a scrape interval. If any step fails keep routing disabled. Document times, impact and corrective tests before reopening.
+
+### ModelNotReady with a successful scrape
+
+Stop routing to the affected instance. If /ready returns 503, check the configured path and approved digest without logging the key or the artifact. Restore the reviewed file and restart the worker. If /ready returns 200 but the gauge is missing, check the deployed API revision and Prometheus metric filtering. Confirm the same instance reports both up and churnops_model_ready equal to one, then verify /version and the protected scoring canary. A missing target instead calls for checking the scrape configuration before touching the model.

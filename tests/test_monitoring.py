@@ -28,7 +28,16 @@ def test_scrape_contract():
         assert all(port.startswith("127.0.0.1:") for port in service["ports"])
         for volume in service["volumes"]:
             assert (ROOT / volume.split(":")[0]).exists()
-    assert len(read("alerts.yml")["groups"][0]["rules"]) == 2
+    rules = read("alerts.yml")["groups"][0]["rules"]
+    assert len(rules) == 4
+    assert {r["alert"] for r in rules} == {
+        "ScrapeFailed",
+        "RepeatedInferenceErrors",
+        "ModelNotReady",
+        "ScrapeTargetMissing",
+    }
+    missing = next(r for r in rules if r["alert"] == "ScrapeTargetMissing")
+    assert f'instance="{job["static_configs"][0]["targets"][0]}"' in missing["expr"]
 
 
 def test_provisioning():
@@ -36,5 +45,10 @@ def test_provisioning():
     provider = read("provisioning/dashboards/provider.yml")["providers"][0]
     assert provider["options"]["path"] == "/opt/boards"
     panels = json.loads((MON / "boards/service.json").read_text())["panels"]
-    assert len(panels) == len({p["id"] for p in panels}) == 4
+    assert len(panels) == len({p["id"] for p in panels}) == 5
+    assert any(
+        t["expr"] == 'churnops_model_ready{job="churnops"}'
+        for p in panels
+        for t in p["targets"]
+    )
     assert all(p["datasource"]["uid"] == ds["uid"] for p in panels)

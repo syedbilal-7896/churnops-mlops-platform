@@ -35,3 +35,60 @@ tests:
       - eval_time: 11m
         alertname: RepeatedInferenceErrors
         exp_alerts: []
+  - interval: 15s
+    input_series:
+      - series: 'up{job="churnops",instance="api:8000"}'
+        values: '1 1 1 1 1 1 1'
+      - series: 'churnops_model_ready{job="churnops",instance="api:8000"}'
+        values: '1 0 0 0 0 0 1'
+      - series: 'churnops_model_ready{job="churnops",instance="other:8000"}'
+        values: '1+0x6'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: ModelNotReady
+        exp_alerts: []
+      - eval_time: 1m15s
+        alertname: ModelNotReady
+        exp_alerts:
+          - exp_labels: {job: churnops, instance: "api:8000"}
+            exp_annotations:
+              summary: Check model readiness, artifact integrity and metric compatibility.
+      - eval_time: 1m30s
+        alertname: ModelNotReady
+        exp_alerts: []
+  - interval: 15s
+    input_series:
+      - series: 'up{job="churnops",instance="api:8000"}'
+        values: '1+0x4 0+0x4'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: ModelNotReady
+        exp_alerts:
+          - exp_labels: {job: churnops, instance: "api:8000"}
+            exp_annotations:
+              summary: Check model readiness, artifact integrity and metric compatibility.
+      - eval_time: 2m15s
+        alertname: ModelNotReady
+        exp_alerts: []
+      - eval_time: 2m15s
+        alertname: ScrapeTargetMissing
+        exp_alerts: []
+  - interval: 15s
+    input_series:
+      - series: 'up{job="churnops",instance="api:8000"}'
+        values: '1 stale _ _ _ _ 1'
+      - series: 'up{job="churnops",instance="other:8000"}'
+        values: '1+0x6'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: ScrapeTargetMissing
+        exp_alerts: []
+      - eval_time: 1m15s
+        alertname: ScrapeTargetMissing
+        exp_alerts:
+          - exp_labels: {job: churnops, instance: "api:8000"}
+            exp_annotations:
+              summary: Check the configured API scrape target and service discovery.
+      - eval_time: 1m30s
+        alertname: ScrapeTargetMissing
+        exp_alerts: []

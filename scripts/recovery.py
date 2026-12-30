@@ -9,6 +9,10 @@ from http.client import HTTPConnection, HTTPException
 from urllib.parse import urlencode
 from urllib.request import urlopen
 
+READY = (
+    '(up{job="churnops"} == 1) and on(job, instance) '
+    '(churnops_model_ready{job="churnops"} == 1)'
+)
 QUERY = "http://127.0.0.1:9090/api/v1/query?query=up%7Bjob%3D%22churnops%22%7D"
 
 
@@ -59,7 +63,7 @@ def check_grafana():
     query = {
         "refId": "A",
         "datasource": {"type": "prometheus", "uid": "churnops"},
-        "expr": 'up{job="churnops"}',
+        "expr": READY,
         "instant": True,
         "range": False,
         "intervalMs": 15000,
@@ -99,9 +103,7 @@ def restart(service):
 
 def check_stack(since):
     # A normal instant query can return the last healthy scrape from before restart.
-    params = urlencode(
-        {"query": 'timestamp(up{job="churnops"}) and (up{job="churnops"} == 1)'}
-    )
+    params = urlencode({"query": f'timestamp(up{{job="churnops"}}) and ({READY})'})
     value = sample("http://127.0.0.1:9090/api/v1/query?" + params)
     if value is None or not float(value) > since:
         return False

@@ -11,3 +11,15 @@ groups:
         for: 1m
         annotations:
           summary: Check readiness and review model loading failures.
+      - alert: ScrapeTargetMissing
+        expr: absent(up{job="churnops",instance="api:8000"})
+        for: 1m
+        annotations:
+          summary: Check the configured API scrape target and service discovery.
+      - alert: ModelNotReady
+        expr: |
+          (up{job="churnops"} == 1)
+          unless on(job, instance) (churnops_model_ready{job="churnops"} == 1)
+        for: 1m
+        annotations:
+          summary: Check model readiness, artifact integrity and metric compatibility.

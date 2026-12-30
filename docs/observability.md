@@ -34,3 +34,18 @@ The Prometheus Dockerfile builds the two web interfaces, prometheus and promtool
 The CI recovery exercise also submits an authenticated instant query through the provisioned Grafana data source. One healthy series must return after recovery. Grafana is restricted to the bundled Prometheus integration for this project. Changing the plugin set requires a new build, full inventory and functional verification.
 
 After worker recovery, CI restarts Prometheus and then Grafana separately with Compose dependency restarts disabled. After **each** restart the probe requires a healthy API scrape timestamp newer than completion of the restart command, a healthy Grafana database and a successful authenticated query. This prevents the previous scrape from satisfying the check during replay. The runner and containers must share a clock. Each command has a 45-second timeout. The probe retries startup connection errors for up to 75 seconds plus the final bounded HTTP calls. A failed query or timeout fails CI before further restarts. Logs include elapsed time from restart request through verification, which includes waiting for the next 15-second scrape. This measures recovery on one disposable stack and does not establish a hosted availability guarantee.
+
+## Distinguishing service and model failures
+
+The authenticated metrics endpoint exports one unlabelled `churnops_model_ready` gauge per worker. It uses the same loaded model as /ready, so no customer request is needed. A worker keeps its startup snapshot until restart. The gauge says nothing about accuracy, permission to promote or the current contents of the disk.
+
+| Prometheus observation | Alert after one continuous minute | First action |
+|---|---|---|
+| API target has no up series | ScrapeTargetMissing | Confirm the api:8000 target and job name in the loaded configuration |
+| up is zero | ScrapeFailed | Check network, worker and scrape credentials |
+| up is one but readiness is absent or differs from one | ModelNotReady | Check /ready, then inspect worker version, artifact and telemetry contract |
+| Both values are one for the same worker | None of the above | Verify the protected scoring canary before routing |
+
+The Grafana readiness chart leaves gaps for missing samples. The recovery query joins both signals on job and instance. A different worker cannot establish recovery. Keep the static target selector aligned with Compose if the address changes. [Prometheus absent](https://prometheus.io/docs/prometheus/latest/querying/functions/#absent) takes effect after a series disappears from the query. Staleness, scrape cadence and rule evaluation add delay. These rules require a running Prometheus server. An independent external watchdog and notification delivery are still outstanding.
+
+Run `promtool test rules rules.test.yml` from monitoring/ using the matching tool version. The [rule fixtures](rules.test.yml) use [synthetic time series](https://prometheus.io/docs/prometheus/latest/configuration/unit_testing_rules/) including a stale target, a worker with an unavailable model and an unrelated healthy worker.

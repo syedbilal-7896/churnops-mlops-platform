@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Expose model readiness separately from scrape health. Alert on lost targets and workers without usable model telemetry.
 - Verify the loaded artifact digest during application rollouts and use the supported Starlette test adapter.
 - Require complete audit coverage of locked Python packages and bind image scans and SBOMs to the same Docker build.
 - Verify the frozen evidence manifest before registry rehearsal, record recovery decisions and plan independent cohort precision.

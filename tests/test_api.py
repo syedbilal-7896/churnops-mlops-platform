@@ -167,3 +167,30 @@ def test_version_identifies_loaded_snapshot(artifact):
             restarted.get("/version").json()["artifact_sha256"]
             == sha256(artifact.read_bytes()).hexdigest()
         )
+
+
+@pytest.mark.parametrize("failure", ["missing", "invalid", "digest", "none"])
+def test_readiness_metric_before_traffic(artifact, monkeypatch, failure):
+    token = "synthetic-monitoring-key-" * 2
+    monkeypatch.setenv("CHURNOPS_MODE", "protected")
+    monkeypatch.setenv("CHURNOPS_API_KEY", token)
+    if failure == "invalid":
+        artifact.write_text("{}")
+    digest = sha256(artifact.read_bytes()).hexdigest()
+    if failure == "missing":
+        artifact.unlink()
+    monkeypatch.setenv("CHURNOPS_SHA256", "0" * 64 if failure == "digest" else digest)
+    ready = failure == "none"
+    with TestClient(create_app()) as client:
+        assert client.get("/metrics").status_code == 401
+        metrics = client.get("/metrics", headers={"X-API-Key": token})
+        assert metrics.status_code == 200
+        samples = [
+            s for s in metrics.text.splitlines() if s.startswith("churnops_model_ready")
+        ]
+        assert samples == [f"churnops_model_ready {float(ready)}"]
+        assert all(
+            secret not in metrics.text for secret in (str(artifact), token, digest)
+        )
+        assert client.get("/health").status_code == 200
+        assert client.get("/ready").status_code == (200 if ready else 503)

@@ -19,3 +19,7 @@ The [inventory check](scripts/inventory.py) and 26 regression tests now cover lo
 ## Protected rollout preflight
 
 The loaded artifact now identifies itself by SHA-256. Both rollout directions and the protected smoke test require the reviewed linear artifact. Local checks passed with 140 tests, 96.14% package coverage, Ruff and mypy. Starlette TestClient uses the new development-only adapter. The deployment switch remains off pending #6 and independent review.
+
+## 2026-12-30 · Day 3
+
+[Readiness monitoring](docs/observability.md) now distinguishes a missing target, failed scrape and unavailable model even before predictions arrive. Local checks passed with 144 tests, 96.15% package statement coverage, Ruff, mypy and promtool. See PR #5 for container recovery and the current Assurance run. Deployment remains blocked under #6. A watchdog independent of the monitored stack and a tested notification receiver are still needed for hosted operations.

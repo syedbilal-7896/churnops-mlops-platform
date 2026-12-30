@@ -20,6 +20,7 @@ from prometheus_client import (
     CONTENT_TYPE_LATEST,
     CollectorRegistry,
     Counter,
+    Gauge,
     Histogram,
     generate_latest,
 )
@@ -160,6 +161,11 @@ def create_app() -> FastAPI:
         raise ValueError("CHURNOPS_RPM outside 1–100000")
     window: deque[float] = deque()
     registry = CollectorRegistry()
+    Gauge(
+        "churnops_model_ready",
+        "One when this worker has a usable model loaded, zero otherwise.",
+        registry=registry,
+    ).set(int(model is not None))
     calls = Counter(
         "churnops_requests", "HTTP responses", ["route", "status"], registry=registry
     )

@@ -119,6 +119,41 @@
         },
         "overrides": []
       }
+    },
+    {
+      "id": 5,
+      "title": "Model readiness · 1 ready / 0 unavailable",
+      "description": "Loaded worker snapshot. A gap means missing telemetry. Check scrape availability first.",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 18,
+        "w": 24,
+        "h": 7
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "churnops"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "churnops_model_ready{job=\"churnops\"}",
+          "legendFormat": "{{instance}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "max": 1,
+          "custom": {
+            "lineInterpolation": "stepAfter",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      }
     }
   ]
 }

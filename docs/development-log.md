@@ -45,3 +45,9 @@ The first live [Assurance check](https://github.com/syedbilal-7896/churnops-mlop
 At 0b0f263 the rollout checked the revision, model label, threshold and a synthetic score. Those values cannot uniquely identify an artifact. Added a startup snapshot digest and required the frozen linear model pin for both deployment directions. Test cases cover a changed file across a restart and two rejected probe responses. The serving artifact and historical evidence are unchanged.
 
 Installed httpx2, httpcore2 and truststore only in development. The 21 previous API and rollout tests passed with this adapter. All 24 focused tests now pass with Starlette deprecations treated as errors. Keep the existing httpx dependency for independent asynchronous tests. No hosting was enabled.
+
+## 2026-12-30 · Day 3 · Model availability
+
+Reviewed PR #5 at 23def61. Both functional runs passed and Assurance still blocked development, dashboard and Grafana. The package registries and Grafana plugin catalog offered no newer compatible release during review. The model and closed study remain unchanged.
+
+Added a readiness gauge, Grafana panel, missing-target and model alerts, and same-instance readiness checks during recovery. Protected synthetic API fixtures cover missing files, malformed JSON schema and digest rejection. The local Prometheus 3.17.0 rule suite passed. A separate promtool replay of the exact Grafana and timestamp queries returned a healthy sample only when both worker signals were present and one. These exercises use controlled data with no live alert routing.
