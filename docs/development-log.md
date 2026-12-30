@@ -51,3 +51,7 @@ Installed httpx2, httpcore2 and truststore only in development. The 21 previous 
 Reviewed PR #5 at 23def61. Both functional runs passed and Assurance still blocked development, dashboard and Grafana. The package registries and Grafana plugin catalog offered no newer compatible release during review. The model and closed study remain unchanged.
 
 Added a readiness gauge, Grafana panel, missing-target and model alerts, and same-instance readiness checks during recovery. Protected synthetic API fixtures cover missing files, malformed JSON schema and digest rejection. The local Prometheus 3.17.0 rule suite passed. A separate promtool replay of the exact Grafana and timestamp queries returned a healthy sample only when both worker signals were present and one. These exercises use controlled data with no live alert routing.
+
+### OpenTelemetry follow-up
+
+The first Day 3 inventories revealed seven medium entries in the standalone Prometheus server and 23 additional ones across Grafana and its signed plugin. Verified all three upstream trace exporter module versions in the Go proxy. Updated the source build and added checks against the compiled binary. Require fresh runner evidence before concluding remediation.

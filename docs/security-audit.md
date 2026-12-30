@@ -62,3 +62,11 @@ A successful scanner process alone cannot prove that all intended packages were 
 To reproduce, check out the audited revision, unpack each role's Assurance artifact into its own directory and run e.g. `python scripts/inventory.py api --directory /tmp/churnops-audit/api`. Never mix runs. A mismatch requires inspection and a fresh scan. Do not reconstruct missing IDs as release evidence.
 
 The [prior run](https://github.com/syedbilal-7896/churnops-mlops-platform/actions/runs/52364146734) covered 15 API, 43 dashboard, 121 development, 80 drift and 171 orchestration pins. For local parser testing only, its image report supplied a fixture ID to compare the paired SBOM. It lacked independent Docker ID capture. See PR #5 for the first live comparison.
+
+## 30 December 2026 · OTLP exporters
+
+[Assurance 52676456202](https://github.com/syedbilal-7896/churnops-mlops-platform/actions/runs/52676456202) identified seven medium entries in Prometheus and 23 additional medium entries in Grafana across CVE-2026-162186, CVE-2026-162188 and CVE-2026-162195. These counts include multiple modules per advisory. Alpine packages were clear. The earlier clean Prometheus result describes only that earlier scan.
+
+The second Prometheus derivative pins the [OpenTelemetry trace exporter release](https://github.com/open-telemetry/opentelemetry-go/releases/tag/v1.48.0) at v1.48.0 for the shared, gRPC and HTTP modules. Require module verification, compiled version checks, a fresh SBOM, a full vulnerability scan and the functional recovery run. See PR #5 for results. Revisit all three pins and the build assertions together at the next upgrade.
+
+Grafana needs a compatible server build with updated trace and metric exporters (scanner fix target 1.48.0) and log exporters (0.24.0), plus an updated signed Prometheus data source plugin. The separate Prometheus server build cannot patch these. Preserve signature checks and keep issue #6 open.

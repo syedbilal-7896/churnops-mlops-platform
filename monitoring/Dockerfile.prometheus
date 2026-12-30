@@ -13,11 +13,22 @@ RUN CI="" pnpm run build
 
 FROM source AS build
 ENV CGO_ENABLED=0 GOTOOLCHAIN=local
-RUN go mod edit -require=golang.org/x/net@v0.64.0 -require=golang.org/x/crypto@v0.60.0 && go mod download && go mod verify
+RUN go mod edit -require=golang.org/x/net@v0.64.0 -require=golang.org/x/crypto@v0.60.0 && \
+    go get go.opentelemetry.io/otel/exporters/otlp/otlptrace@v1.48.0 \
+           go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc@v1.48.0 \
+           go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp@v1.48.0 && \
+    go mod download && go mod verify
 COPY --from=assets /src/web/ui/static/ web/ui/static/
 RUN ./scripts/compress_assets.sh && go build -trimpath -mod=readonly -tags=netgo,builtinassets \
-    -ldflags="-X github.com/prometheus/common/version.Version=3.17.0+churnops.1 -X github.com/prometheus/common/version.Revision=09044a3c117f4690a75518ae0ef591a9c7181939" \
+    -ldflags="-X github.com/prometheus/common/version.Version=3.17.0+churnops.2 -X github.com/prometheus/common/version.Revision=09044a3c117f4690a75518ae0ef591a9c7181939" \
     -o /out/ ./cmd/prometheus ./cmd/promtool && go version -m /out/prometheus && go version -m /out/promtool
+
+# Require the reviewed exporters in the compiled server, even before scanning.
+RUN go version -m /out/prometheus > /tmp/server-modules && \
+    for suffix in "" /otlptracegrpc /otlptracehttp; do \
+      awk -v mod="go.opentelemetry.io/otel/exporters/otlp/otlptrace${suffix}" \
+        '$1 == "dep" && $2 == mod && $3 == "v1.48.0" {found=1} END {exit !found}' /tmp/server-modules || exit 1; \
+    done
 
 FROM alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
 RUN apk upgrade --no-cache && apk add --no-cache ca-certificates && mkdir /prometheus && chown 65534:65534 /prometheus

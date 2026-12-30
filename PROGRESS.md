@@ -23,3 +23,5 @@ The loaded artifact now identifies itself by SHA-256. Both rollout directions an
 ## 2026-12-30 · Day 3
 
 [Readiness monitoring](docs/observability.md) now distinguishes a missing target, failed scrape and unavailable model even before predictions arrive. Local checks passed with 144 tests, 96.15% package statement coverage, Ruff, mypy and promtool. See PR #5 for container recovery and the current Assurance run. Deployment remains blocked under #6. A watchdog independent of the monitored stack and a tested notification receiver are still needed for hosted operations.
+
+The [first Day 3 scan](https://github.com/syedbilal-7896/churnops-mlops-platform/actions/runs/52676456202) identified new OpenTelemetry findings. The follow-up source build targets v1.48.0 for the Prometheus trace exporters. Check [PR #5](https://github.com/syedbilal-7896/churnops-mlops-platform/pull/5) for the resulting SBOM and gate decisions. Grafana and its signed plugin need separate upstream fixes.
