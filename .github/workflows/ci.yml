@@ -48,5 +48,6 @@ jobs:
           curl --retry 15 --retry-all-errors --retry-delay 2 -fsS http://127.0.0.1:9090/query | grep -qi '<html'
           curl --retry 20 --retry-all-errors --retry-delay 2 -fsS http://localhost:3000/api/health | jq -e '.database == "ok"'
           docker run --rm -v "$PWD/monitoring:/rules:ro" -w /rules --entrypoint /bin/promtool churnops-prometheus:local test rules rules.test.yml
-          python scripts/recovery.py
+          python -m scripts.recovery
+          python scripts/watchdog.py
           python scripts/smoke.py

@@ -6,13 +6,10 @@ import os
 import subprocess
 import time
 from http.client import HTTPConnection, HTTPException
-from urllib.parse import urlencode
 from urllib.request import urlopen
 
-READY = (
-    '(up{job="churnops"} == 1) and on(job, instance) '
-    '(churnops_model_ready{job="churnops"} == 1)'
-)
+from scripts.watchdog import QUERY_PATH, READY, inspect_stack, report
+
 QUERY = "http://127.0.0.1:9090/api/v1/query?query=up%7Bjob%3D%22churnops%22%7D"
 
 
@@ -38,11 +35,13 @@ def compose(action):
     subprocess.run(["docker", "compose", action, "api"], check=True, timeout=45)
 
 
-def rehearse(change=compose, wait=wait_for):
+def rehearse(change=compose, wait=wait_for, observe=None):
     wait("1")
     try:
         change("stop")
         wait("0")
+        if observe:
+            observe("api")
     finally:
         change("start")
     wait("1")
@@ -87,6 +86,20 @@ def check_grafana():
         conn.close()
 
 
+def verify_outage(service):
+    expected = {
+        "api": {"api", "model", "scrape"},
+        "prometheus": {"prometheus", "scrape"},
+        "grafana": {"grafana"},
+    }
+    checks = inspect_stack()
+    report(checks)
+    failed = {name for name, ok in checks.items() if not ok}
+    if failed != expected[service]:
+        raise RuntimeError(f"Unexpected failure pattern during {service} outage")
+    print(f"Watchdog isolated {service} outage", flush=True)
+
+
 def restart(service):
     if (
         os.getenv("GITHUB_ACTIONS") != "true"
@@ -94,17 +107,16 @@ def restart(service):
         or service not in {"prometheus", "grafana"}
     ):
         raise RuntimeError("Requires disposable CI monitoring service")
-    subprocess.run(
-        ["docker", "compose", "restart", "--no-deps", service],
-        check=True,
-        timeout=45,
-    )
+    try:
+        subprocess.run(["docker", "compose", "stop", service], check=True, timeout=45)
+        verify_outage(service)
+    finally:
+        subprocess.run(["docker", "compose", "start", service], check=True, timeout=45)
 
 
 def check_stack(since):
-    # A normal instant query can return the last healthy scrape from before restart.
-    params = urlencode({"query": f'timestamp(up{{job="churnops"}}) and ({READY})'})
-    value = sample("http://127.0.0.1:9090/api/v1/query?" + params)
+    # Require both worker signals to come from the same post-start scrape.
+    value = sample("http://127.0.0.1:9090" + QUERY_PATH)
     if value is None or not float(value) > since:
         return False
     with urlopen("http://127.0.0.1:3000/api/health", timeout=4) as response:
@@ -144,7 +156,7 @@ if __name__ == "__main__":
         or os.getenv("COMPOSE_PROJECT_NAME") != "churnops_ci"
     ):
         raise SystemExit("Requires disposable CI stack")
-    rehearse()
+    rehearse(observe=verify_outage)
     check_grafana()
     print("Recovery verified: healthy, unavailable, healthy")
     restart_monitors()

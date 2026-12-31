@@ -55,3 +55,9 @@ Added a readiness gauge, Grafana panel, missing-target and model alerts, and sam
 ### OpenTelemetry follow-up
 
 The first Day 3 inventories revealed seven medium entries in the standalone Prometheus server and 23 additional ones across Grafana and its signed plugin. Verified all three upstream trace exporter module versions in the Go proxy. Updated the source build and added checks against the compiled binary. Require fresh runner evidence before concluding remediation.
+
+## 2026-12-31 · Day 4 · Checking the monitors
+
+Reviewed PR #5 at 578bc21. Both functional runs passed. [Assurance](https://github.com/syedbilal-7896/churnops-mlops-platform/actions/runs/52677807645) cleared the rebuilt Prometheus image. Development, dashboard and Grafana remained blocked. PyPI still listed LightGBM 4.7.0 and Pillow 13.0.0 with no fixed version for the flagged advisories. The Grafana release and signed plugin catalogs still returned 13.4.1 and 13.3.2. Keep #6 open.
+
+Added a read-only host check and required explicit outage observations in the disposable Compose drill. A synthetic promtool fixture reproduced a stale ready gauge alongside a fresh up sample. The query rejects this pair and accepts a later synchronized scrape. All 26 focused checks passed locally. Use the PR runs for actual container evidence. No changes to models, evaluation or deployment.

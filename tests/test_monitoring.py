@@ -52,3 +52,16 @@ def test_provisioning():
         for t in p["targets"]
     )
     assert all(p["datasource"]["uid"] == ds["uid"] for p in panels)
+
+
+def test_promtool_exercises_the_watchdog_query():
+    from scripts.watchdog import FRESH
+
+    cases = read("rules.test.yml")["tests"]
+    queries = [
+        check
+        for case in cases
+        for check in case.get("promql_expr_test", [])
+        if check["expr"] == FRESH
+    ]
+    assert {bool(check["exp_samples"]) for check in queries} == {True, False}

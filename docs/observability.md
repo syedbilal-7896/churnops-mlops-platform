@@ -33,7 +33,7 @@ The Prometheus Dockerfile builds the two web interfaces, prometheus and promtool
 
 The CI recovery exercise also submits an authenticated instant query through the provisioned Grafana data source. One healthy series must return after recovery. Grafana is restricted to the bundled Prometheus integration for this project. Changing the plugin set requires a new build, full inventory and functional verification.
 
-After worker recovery, CI restarts Prometheus and then Grafana separately with Compose dependency restarts disabled. After **each** restart the probe requires a healthy API scrape timestamp newer than completion of the restart command, a healthy Grafana database and a successful authenticated query. This prevents the previous scrape from satisfying the check during replay. The runner and containers must share a clock. Each command has a 45-second timeout. The probe retries startup connection errors for up to 75 seconds plus the final bounded HTTP calls. A failed query or timeout fails CI before further restarts. Logs include elapsed time from restart request through verification, which includes waiting for the next 15-second scrape. This measures recovery on one disposable stack and does not establish a hosted availability guarantee.
+After worker recovery, CI stops and starts Prometheus and then Grafana separately. Each stop must produce the expected watchdog signal. A finally block attempts to start the stopped service even if diagnosis fails. After **each** restart the probe requires a healthy API scrape timestamp newer than completion of the restart command, a healthy Grafana database and a successful authenticated query. This prevents the previous scrape from satisfying the check during replay. The runner and containers must share a clock. Each command has a 45-second timeout. The probe retries startup connection errors for up to 75 seconds plus the final bounded HTTP calls. A failed query or timeout fails CI before further restarts. Logs include elapsed time from restart request through verification, which includes waiting for the next 15-second scrape. This measures recovery on one disposable stack and does not establish a hosted availability guarantee.
 
 ## Distinguishing service and model failures
 
@@ -46,6 +46,21 @@ The authenticated metrics endpoint exports one unlabelled `churnops_model_ready`
 | up is one but readiness is absent or differs from one | ModelNotReady | Check /ready, then inspect worker version, artifact and telemetry contract |
 | Both values are one for the same worker | None of the above | Verify the protected scoring canary before routing |
 
-The Grafana readiness chart leaves gaps for missing samples. The recovery query joins both signals on job and instance. A different worker cannot establish recovery. Keep the static target selector aligned with Compose if the address changes. [Prometheus absent](https://prometheus.io/docs/prometheus/latest/querying/functions/#absent) takes effect after a series disappears from the query. Staleness, scrape cadence and rule evaluation add delay. These rules require a running Prometheus server. An independent external watchdog and notification delivery are still outstanding.
+The Grafana readiness chart leaves gaps for missing samples. The recovery query joins both signals on job and instance. A different worker cannot establish recovery. Keep the static target selector aligned with Compose if the address changes. [Prometheus absent](https://prometheus.io/docs/prometheus/latest/querying/functions/#absent) takes effect after a series disappears from the query. Staleness, scrape cadence and rule evaluation add delay. These rules require a running Prometheus server. The host check below can detect a stopped collector. External monitoring and notification delivery are still outstanding.
 
 Run `promtool test rules rules.test.yml` from monitoring/ using the matching tool version. The [rule fixtures](rules.test.yml) use [synthetic time series](https://prometheus.io/docs/prometheus/latest/configuration/unit_testing_rules/) including a stale target, a worker with an unavailable model and an unrelated healthy worker.
+
+## Checking the monitors from the host
+
+Run `python scripts/watchdog.py` from the project root on the Compose host after the first healthy scrape. This [one-shot probe](../scripts/watchdog.py) uses Python's standard library. It needs neither the Docker socket nor an API key. It issues fixed loopback GET requests with a three-second socket timeout and a 16 KiB body limit. It prints five booleans and exits 0 only when all pass. Use an outer deadline when scheduling it. No scheduler or notification channel is installed.
+
+| Failed fields during a controlled stop | What still works | First check |
+|---|---|---|
+| api, model, scrape | Both monitors | API process and port 8000 |
+| prometheus, scrape | API, model and Grafana database | Collector startup and port 9090 |
+| grafana | API, model and collector | Grafana process and database |
+| scrape alone | All direct probes | Target, scrape key, sample ages and model gauge |
+
+The API probes check /health and /ready. The Grafana check requires database status ok. The collector check uses [Prometheus readiness](https://prometheus.io/docs/prometheus/latest/management_api/). The independent query requires one healthy api:8000 series with both signals from the same scrape. It reads the [sample timestamp](https://prometheus.io/docs/prometheus/latest/querying/functions/#timestamp) from the query value and accepts ages from zero through 45 seconds, three scrape intervals. Keep clocks synchronized. Missing fields, stale values, partial results or multiple series fail the check.
+
+The table describes isolated faults on one machine. A successful database check cannot prove Grafana can query Prometheus. CI separately tests that authenticated path after recovery. The host check cannot report a failure of its own host. See the [incident procedure](incident-response.md) for follow-up.

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Detect isolated API, Prometheus and Grafana outages from the host and require matching scrape timestamps during recovery.
 - Pin and verify the three OpenTelemetry trace exporters in the Prometheus derivative.
 - Expose model readiness separately from scrape health. Alert on lost targets and workers without usable model telemetry.
 - Verify the loaded artifact digest during application rollouts and use the supported Starlette test adapter.

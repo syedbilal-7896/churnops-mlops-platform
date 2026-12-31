@@ -7,9 +7,9 @@ This is an internal engineering assessment. No production alias, release or depl
 | P0 Security | [Audit](security-audit.md) and issue 6 | Clean dependency checks, no high or critical image entries, reviewed residual risk | Blocked |
 | P0 Data science | One closed historical cohort, missing effective dates and identities | [Independent licensed cohort](external-validation.md), consistent feature cutoffs and mature outcomes before operational claims | Blocked |
 | P1 ML engineering | [Validation](challenger.md), [review](independent-review.md), JSON parity and sandbox rollback | Preserve candidate identity and require independent approval before changing any alias | Local rehearsal verified, live promotion deferred |
-| P1 Operations | [Telemetry](observability.md), [incident response](incident-response.md) | Protected scrape, tested alerts and hosted recovery evidence | Worker recovery verified in CI, hosted drill pending |
+| P1 Operations | [Telemetry](observability.md), [incident response](incident-response.md) | Protected scrape, tested alerts and hosted recovery evidence | Host probe tested locally, hosted recovery and notification pending |
 | P1 Delivery | No public URL | Approved free hosting, edge controls, CI-gated rollout and remote rollback | Blocked |
-| P1 QA | 144 tests, 96.15% of 571 package statements locally | Require exact-head CI and assurance before merge | Local pass, security blocked |
+| P1 QA | 161 tests, 96.15% of 571 package statements locally | Require exact-head CI and assurance before merge | Local pass, security blocked |
 | P2 Reliability | [Performance](performance-report.md), 624 synthetic requests | Repeat on isolated hardware and verify service objectives | Local measurements only |
 | P2 Reproduction | Locked dependencies, DVC and local MLflow | Verify install and checksums on target platform, archive immutable images and backups | Partial |
 | P3 Recruiter | [Dashboard](dashboard.md) and scoring walkthrough | Confirm accessible desktop and mobile flows | Chromium smoke passed, formal accessibility review pending |

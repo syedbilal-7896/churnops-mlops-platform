@@ -92,3 +92,24 @@ tests:
       - eval_time: 1m30s
         alertname: ScrapeTargetMissing
         exp_alerts: []
+  - interval: 15s
+    input_series:
+      - series: 'up{job="churnops",instance="api:8000"}'
+        values: '1 1 1 1'
+      - series: 'churnops_model_ready{job="churnops",instance="api:8000"}'
+        values: '1 _ 0 1'
+    promql_expr_test:
+      # The 15s instant query can still see the older ready value.
+      - eval_time: 15s
+        expr: &watchdog >-
+          (timestamp(up{job="churnops"}) == on(job, instance) timestamp(churnops_model_ready{job="churnops"}))
+          and on(job, instance) ((up{job="churnops"} == 1) and on(job, instance) (churnops_model_ready{job="churnops"} == 1))
+        exp_samples: []
+      - eval_time: 30s
+        expr: *watchdog
+        exp_samples: []
+      - eval_time: 45s
+        expr: *watchdog
+        exp_samples:
+          - labels: '{job="churnops",instance="api:8000"}'
+            value: 45
