@@ -7,6 +7,8 @@ Which subscribers might leave within the next three months? ChurnOps is building
 
 ![Streamlit overview of training records by complaint history](reports/dashboard.png)
 
+**[Try the live ChurnOps demo](https://syedbilal-7896.github.io/churnops-mlops-platform/)** · Use fictional values only. The calibrated logistic model scores each example in your browser.
+
 ## What changes when features are uncertain?
 
 A telecom retention team needs to score customers before they leave. In this snapshot, a subscriber's status could already reflect their exit. The conservative comparison excludes status, calculated value and both age columns.
@@ -35,7 +37,7 @@ make install data validate lint test
 make evaluate
 ```
 
-Run `make serve` and `make dashboard` in separate activated terminals. See the [API examples](docs/api-guide.md) and [dashboard walkthrough](docs/dashboard.md). For Compose use `make docker-up` after intake and `make docker-down` to stop. Use `make train` only in a working copy to rebuild reports and replace the local demo. The holdout remains sealed.
+Run `make serve` and `make dashboard` in separate activated terminals. See the [API examples](docs/api-guide.md) and [dashboard walkthrough](docs/dashboard.md). For Compose use `make docker-up` after intake and `make docker-down` to stop. Use `make train` only in a working copy to rebuild reports and replace the local demo. The one-time evaluation is complete. Do not rerun it.
 
 ```mermaid
 flowchart TD
@@ -43,7 +45,7 @@ flowchart TD
   B --> C[Group by nine inputs]
   C --> D[Training folds]
   C --> E[Validation]
-  C --> F[Sealed test]
+  C --> F[Archived evaluation]
   D --> G[Candidate comparison]
   E --> G
   D --> H[Calibrated linear model]
