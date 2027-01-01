@@ -37,3 +37,7 @@ Added a [local notification drill](docs/alerting.md), stricter rollout verificat
 ### Day 5 follow-up · Recovery, access and prospective intake
 
 210 tests passed locally with 96.15% statement coverage of src/churnops. Ruff and mypy passed. The [restore exercise](docs/incident-response.md) launched the protected scorer with only the 15 API pins. The [receiver](docs/alerting.md) retained receipts across a process restart. Keyboard navigation covered all twelve sections. The [study precheck](docs/external-validation.md) now binds both enrollment minima to an independently pinned receipt. External sign-off remains outstanding. Check [PR #5](https://github.com/syedbilal-7896/churnops-mlops-platform/pull/5) for fresh scans and container checks. Neither release nor deployment is approved.
+
+### Day 5 · Separate the educational demo
+
+[Architecture decision](docs/decisions/002-portfolio.md) and [browser lab](docs/browser-lab.md). Verified browser and Python agreement on 1,003 synthetic profiles. The full dashboard remains local. The educational demo needs no independent customer outcomes to show arithmetic. [External validation](docs/external-validation.md) remains mandatory for prospective claims and operational promotion. Keep #6 and all release checks intact. Next decide the exact scope of any Pages approval before activating hosting.

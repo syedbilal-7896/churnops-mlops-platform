@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Package a separate synthetic browser lab with linear scorer parity checks. Preserve the complete local dashboard and existing release gates.
 - Rehearse isolated serving restores, persist local delivery receipts, check registered enrollment limits and improve keyboard and chart access.
 - Rehearse local firing and recovery notifications, validate rollout explanations and reserve prospective protocols before outcome access.
 - Detect isolated API, Prometheus and Grafana outages from the host and require matching scrape timestamps during recovery.

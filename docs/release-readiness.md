@@ -24,3 +24,7 @@ Before tagging, review the exact branch head and all gates, merge via PR, rerun 
 [Outstanding work register](../reports/acceptance.csv) · [Current mitigation decisions](security-remediation.md) · [Notification contract](alerting.md)
 
 Verification commands in the register exercise local controls or locate workflow evidence. Passing them alone cannot establish external acceptance. Retain independent sign-off, source-specific approvals and exact deployment evidence separately.
+
+## Scope decision
+
+Use the [six-level assessment](decisions/002-portfolio.md) for portfolio communication. The [browser artifact](browser-lab.md) is a separate local deliverable. Fresh data is required for new confirmatory or operational decisions. No repository-wide check or approval requirement has been removed. External validation is future work for the educational demo.

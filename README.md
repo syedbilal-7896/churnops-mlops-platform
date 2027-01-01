@@ -1,6 +1,8 @@
 # ChurnOps
 **Customer churn prediction and ML lifecycle management** · Historical research and local demonstration
 
+**Try the [browser scoring lab](docs/browser-lab.md)** · Change a fictional subscriber’s usage, inspect nine score contributions and see whether the model flags the profile. No server is needed after extraction. [Architecture decision](docs/decisions/002-portfolio.md) · [Test scope](docs/test-audit.md)
+
 A telecom team has limited outreach capacity. How many customers would a model flag, how many churners would it miss, and how certain is that estimate?
 
 **Serving** · FastAPI and Streamlit use the same calibrated logistic scorer. The research model stays offline. No public deployment or production alias is active.

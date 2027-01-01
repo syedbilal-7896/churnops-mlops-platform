@@ -75,3 +75,9 @@ Prefect timed out during initial temporary server startup. Retried with the isol
 Reviewed 25ed1b6, seven inventories and the open register. PyPI still listed LightGBM 4.7.0 and Pillow 13.0.0 without fixed versions for their advisories. Grafana 13.4.1 and its signed plugin 13.3.2 remained current in the checked catalogs. No scanner exceptions or dependency substitutions.
 
 The isolated API restore passed through a new process and verified scoring parity. SQLite receipts survived a receiver restart. A conflicting replay was rejected. The customer study precheck used synthetic fixtures only. Existing reservations without total enrollment must remain archived. Chromium keyboard checks found missing focus styling and hover-only counts. Added focus outlines and text alternatives. All eight frozen hashes matched. Next require independent backup storage and notification routing before hosted exercises. Issues #4 and #6 remain open.
+
+### 1 January 2027 · Portfolio boundary
+
+The 21 commits after main combined research, monitoring, demo code and security decisions. Prior iterations tested operational failures without producing a self-contained demonstration. At 605146f the earlier CI passed, but the seven-role inventory still blocked three roles. Selected a separate educational browser artifact with read-only build permissions. No changes to the archived evaluation, service model, research dependencies or release authority.
+
+The API-only build passed 1,003 synthetic comparisons and five rejection cases. Chromium opened the local file at 1440 and 390 pixels, rendered nine terms, switched risk classes, rejected an invalid value and reset with no unexpected requests. See PR #5 for workflow conclusions. The test scope audit explains why 96.15% package coverage cannot describe the whole project.
