@@ -29,3 +29,7 @@ The [first Day 3 scan](https://github.com/syedbilal-7896/churnops-mlops-platform
 ## 2026-12-31 · Day 4
 
 The [host watchdog](docs/observability.md#checking-the-monitors-from-the-host) checks API and monitoring health independently. Local verification passed with 161 tests, 96.15% coverage of 571 package statements, Ruff, mypy, promtool and eight frozen file checks. The coverage figure excludes scripts. See [PR #5](https://github.com/syedbilal-7896/churnops-mlops-platform/pull/5) for the three outage exercises and Assurance. Keep release and deployment blocked. Next verify notification delivery and recovery with a local receiver before considering any external routing. Independent cohort evidence and review remain open under #4.
+
+## 2027-01-01 · Day 5
+
+Added a [local notification drill](docs/alerting.md), stricter rollout verification and a private prospective study reservation command. Local checks passed with 182 tests, 96.15% package coverage, Ruff and mypy. Scripts are outside the coverage figure. The [open requirements](reports/acceptance.csv) separate local exercises from hosted evidence. See [PR #5](https://github.com/syedbilal-7896/churnops-mlops-platform/pull/5) for the commit-specific CI and inventory results. No model or serving change. Keep #4 and #6 open.

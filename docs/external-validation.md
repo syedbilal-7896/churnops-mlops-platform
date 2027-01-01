@@ -38,3 +38,16 @@ For planning, suppose a reviewer wants each of recall and specificity estimated 
 Run `python scripts/cohort_size.py` and `python -m pytest -q tests/test_cohort_size.py` in the development environment. The [calculator](../scripts/cohort_size.py) finds the smallest N satisfying P(381 ≤ X ≤ N − 381) ≥ 0.95 for X binomial with N trials and the assumed prevalence. These are hypothetical rates. Planning assurance describes class counts, while confidence intervals quantify uncertainty in performance.
 
 Select assumptions using independent provider estimates before enrollment. Inflate recruitment for expected attrition and simulate correlated outcomes when customers share households or accounts. Prespecify what happens if the fixed sample falls short. Do not extend collection after examining model performance. For average precision, calibration, subgroup precision or paired model comparisons, separately simulate the proposed endpoint with plausible score distributions and cluster patterns and use the most demanding justified design. This calculation provides no automatic promotion threshold.
+
+## Reserve a prospective protocol before outcome access
+
+Use a private directory outside Git on a trusted Linux host. Obtain an independently reviewed plan and approval file first. Keep the provider agreement and identity crosswalk separate. No outcome or customer file belongs in this command.
+
+```bash
+mkdir -m 700 "$HOME/churnops-studies"
+python -m orchestration.register "$HOME/churnops-studies" plan.json candidate.json approval.pdf
+```
+
+The JSON object requires a lowercase study_id (3–64 letters, digits or hyphens, beginning with a letter), model_sha256 of the supplied candidate, threshold strictly between zero and one, horizon_months equal to 3 and an integer minimum_per_class of at least 30. Set the latter using the precision analysis above. Thirty is only the screening floor. Include nonempty strings for sampling_frame, exclusions, subgroups, failure_rule, endpoint, permission_ref, linkage_ref and review_ref. Reject duplicate JSON keys and extra fields.
+
+The [reservation tool](../orchestration/register.py) records the design, file digests and local UTC time with exclusive creation. It refuses a second reservation for the same ID. Preserve the receipt in independently controlled storage and verify signatures, cutoff chronology, enrollment size and actual eligibility separately. Local files can be changed by their owner. A receipt alone cannot prove approval, timing or independence. It never authorizes scoring, unblinding, training or promotion. An interrupted write requires independent reconciliation before reuse.

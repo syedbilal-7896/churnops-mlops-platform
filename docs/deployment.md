@@ -29,3 +29,7 @@ Run `python -m pytest -q tests/test_rollout.py` locally. The tests use in-proces
 ### Artifact compatibility
 
 The protected smoke test and rollout preflight require the pinned linear-v1 SHA-256 as well as the model name and threshold. Compare the approved pin in `scripts/smoke.py` against the reviewed frozen manifest. The previous deployment, proposed revision and restored revision must all expose this same artifact identity in `/version`. A missing or different digest stops the probe before authenticated scoring. Older services without this field cannot bootstrap this workflow. Require a separately reviewed initial installation. This is an application-only rollout contract. A future model change needs separate governance, data and revision-specific canaries.
+
+### Release probe consistency
+
+Before sending credentials, the rollout also checks that HTTP 200 responses from /health and /ready contain the expected status objects. The synthetic prediction must match the advertised version and threshold. The explanation must repeat every prediction field, cover the same nine inputs and reconstruct the predicted log-odds from the intercept and contributions. A second /version request checks that the service still reports the initial revision and metadata. A mismatch fails verification. If another revision has taken over, inspect provider events before any manual rollback. These two samples cannot rule out all mixed replicas.

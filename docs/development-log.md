@@ -61,3 +61,11 @@ The first Day 3 inventories revealed seven medium entries in the standalone Prom
 Reviewed PR #5 at 578bc21. Both functional runs passed. [Assurance](https://github.com/syedbilal-7896/churnops-mlops-platform/actions/runs/52677807645) cleared the rebuilt Prometheus image. Development, dashboard and Grafana remained blocked. PyPI still listed LightGBM 4.7.0 and Pillow 13.0.0 with no fixed version for the flagged advisories. The Grafana release and signed plugin catalogs still returned 13.4.1 and 13.3.2. Keep #6 open.
 
 Added a read-only host check and required explicit outage observations in the disposable Compose drill. A synthetic promtool fixture reproduced a stale ready gauge alongside a fresh up sample. The query rejects this pair and accepts a later synchronized scrape. All 26 focused checks passed locally. Use the PR runs for actual container evidence. No changes to models, evaluation or deployment.
+
+## 2027-01-01 · Day 5 · Notification delivery and study controls
+
+Starting at 5915a27, reproduced 161 tests and verified all eight frozen files. Reconciled seven inventories, checked the signed plugin and package catalogs and retained the existing release gates. The new [security review](security-remediation.md) covers upstream dependencies and unresolved risks.
+
+Added 21 tests for alert delivery, rollout verification and study reservations. The local suite passed with 182 tests. Browser navigation covered all 12 pages, malformed CSV rejection and a synthetic download round trip. The [protected benchmark](performance-report.md) completed 624 requests without errors. In a disposable copy DVC reproduced the exact split manifest and skipped unchanged ingest and validate stages on repeat. Evidently reproduced the training-only control and shifted report byte for byte. No evaluation or challenger training was run. Check PR #5 for real container delivery timings before claiming end-to-end recovery. Next address approved external routing, cohort evidence and upstream package remediation.
+
+Prefect timed out during initial temporary server startup. Retried with the isolated tool environment first on PATH, loopback excluded from proxies and a 120-second startup allowance. The 199-row synthetic cohort was blocked and 200 rows went to review only.

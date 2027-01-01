@@ -57,8 +57,9 @@ def verify(base, key, sha, request=call):
         0.18,
     ):
         raise RuntimeError("Unexpected version")
-    for path in ("/health", "/ready"):
-        request(base + path)
+    for path, expected in (("/health", "ok"), ("/ready", "ready")):
+        if request(base + path) != {"status": expected}:
+            raise RuntimeError(f"Unexpected {path} payload")
     request(base + "/predict", ROW, expected=401)
     request(base + "/metrics", expected=401)
     request(base + "/openapi.json", expected=404)
@@ -67,13 +68,26 @@ def verify(base, key, sha, request=call):
     if (
         not math.isclose(one["probability"], 0.01720458018894789, abs_tol=1e-10)
         or one["risk"] != "low"
+        or one["version"] != version["model"]
+        or one["threshold"] != version["threshold"]
     ):
         raise RuntimeError("Synthetic canary mismatch")
-    if (
-        request(base + "/predict/batch", [ROW, ROW], key) != [one, one]
-        or request(base + "/explain", ROW, key)["probability"] != one["probability"]
-    ):
+    if request(base + "/predict/batch", [ROW, ROW], key) != [one, one]:
         raise RuntimeError("Scoring paths disagree")
+    explanation = request(base + "/explain", ROW, key)
+    terms = explanation["contributions"]
+    if (
+        any(explanation[field] != value for field, value in one.items())
+        or set(terms) != set(ROW)
+        or not math.isclose(
+            explanation["intercept"] + math.fsum(terms.values()),
+            math.log(one["probability"] / (1 - one["probability"])),
+            abs_tol=1e-10,
+        )
+    ):
+        raise RuntimeError("Inconsistent explanation")
+    if request(base + "/version") != version:
+        raise RuntimeError("Serving revision changed during probe")
 
 
 def deploy(candidate, prior, current, trigger, probe, pause=time.sleep):
@@ -98,7 +112,15 @@ def deploy(candidate, prior, current, trigger, probe, pause=time.sleep):
     wait(candidate, prior)
     try:
         probe(candidate)
-    except (RuntimeError, OSError, ValueError, TypeError, LookupError, AttributeError):
+    except (
+        RuntimeError,
+        OSError,
+        ValueError,
+        TypeError,
+        LookupError,
+        AttributeError,
+        OverflowError,
+    ):
         if current() != candidate:
             raise RuntimeError("State changed, rollback stopped") from None
         trigger(prior)
@@ -138,7 +160,7 @@ if __name__ == "__main__":
         )
     except RuntimeError as exc:
         raise SystemExit(str(exc)) from None
-    except (OSError, ValueError, TypeError, LookupError, AttributeError):
+    except (OSError, ValueError, TypeError, LookupError, AttributeError, OverflowError):
         raise SystemExit(
             "Cannot verify release. Review service events before retrying."
         ) from None

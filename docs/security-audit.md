@@ -1,5 +1,7 @@
 # Security decision · public release blocked
 
+See the [inventory by component](dependency-matrix.md) and [1 January release decisions](security-remediation.md) for the rechecked 5915a27 baseline. Earlier results below are historical.
+
 Scope covers five Python environments and four final images. A failing inventory or an incomplete scan blocks approval. Run IDs link to exact inventories including the machine-readable evidence. Count Trivy entries by affected package or binary. A repeated CVE can occur in several binaries. Count pip-audit separately. Do not sum the tools.
 
 | Component | Initial inventory | Evidence at 9343bbd | Action |

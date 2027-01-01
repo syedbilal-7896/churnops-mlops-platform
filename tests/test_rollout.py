@@ -120,3 +120,64 @@ def test_wrong_artifact_stops_before_sending_credentials(extra):
     with pytest.raises(RuntimeError, match="serving artifact"):
         verify(BASE, KEY, NEW, request)
     request.assert_called_once_with(BASE + "/version")
+
+
+@pytest.mark.parametrize("path", ["/health", "/ready"])
+def test_false_healthy_status_rejected_before_credentials(path):
+    from scripts.smoke import APPROVED_DIGEST
+
+    def request(url):
+        if url.endswith("/version"):
+            return {
+                "revision": NEW,
+                "model": "linear-v1",
+                "threshold": 0.18,
+                "artifact_sha256": APPROVED_DIGEST,
+            }
+        return {"status": "unavailable" if url.endswith(path) else "ok"}
+
+    with pytest.raises(RuntimeError, match="payload"):
+        verify(BASE, KEY, NEW, request)
+
+
+@pytest.mark.parametrize(
+    "fault", ["version", "threshold", "contributions", "intercept", "revision"]
+)
+def test_cross_endpoint_inconsistency_is_rejected(monkeypatch, fault):
+    from scripts.smoke import APPROVED_DIGEST
+
+    monkeypatch.setenv("RENDER_GIT_COMMIT", NEW)
+    monkeypatch.setenv("CHURNOPS_MODE", "protected")
+    monkeypatch.setenv("CHURNOPS_API_KEY", KEY)
+    monkeypatch.setenv("CHURNOPS_SHA256", APPROVED_DIGEST)
+    with TestClient(create_app()) as client:
+        seen_version = False
+
+        def request(url, body=None, key=None, expected=200):
+            nonlocal seen_version
+            path = url[len(BASE) :]
+            response = client.request(
+                "POST" if body is not None else "GET",
+                path,
+                json=body,
+                headers={"X-API-Key": key} if key else {},
+            )
+            assert response.status_code == expected
+            data = response.json()
+            if path == "/explain" and fault != "revision":
+                data[fault] = {
+                    "version": "other",
+                    "threshold": 0.9,
+                    "contributions": {},
+                    "intercept": 10,
+                }[fault]
+            if path == "/version":
+                if seen_version and fault == "revision":
+                    data["revision"] = OLD
+                seen_version = True
+            return data
+
+        with pytest.raises(
+            RuntimeError, match="Inconsistent explanation|Serving revision changed"
+        ):
+            verify(BASE, KEY, NEW, request)

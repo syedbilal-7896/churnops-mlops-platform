@@ -23,3 +23,16 @@ From the repository root after installation, run `python scripts/benchmark_api.p
 ## Interpretation
 
 Concurrency improved observed throughput. Short runs on shared hardware cannot establish capacity or an SLA. Another local benchmark overlapped this run. Scheduling and transport noise can outweigh score computation and explain counterintuitive rankings. For example, an exploratory 400-request run of /predict at concurrency eight observed 64.37 requests/s and 230.74 ms P95. With 104 samples the P99 reflects the second slowest request. Before sizing a service, repeat isolated runs with representative payload diversity, a sustained arrival process, memory sampling over time and the actual gateway and TLS stack.
+
+## Repeat run · 1 January 2027
+
+Same workload and frozen linear artifact on Linux 6.18.64, CPython 3.12.16, AMD EPYC 9V74, nine CPUs in the affinity mask. Shared runner with overlapping development work. All 624 timed requests passed. First readiness took 876.25 ms, RSS went from 46,420 to 47,192 KiB, and peak RSS was 47,192 KiB. Warm verified artifact reads took 0.0167 ms median, 0.0238 ms P95 and 0.0536 ms P99.
+
+| Route | Clients | Median ms | P95 ms | P99 ms | Successes/s |
+|---|---:|---:|---:|---:|---:|
+| /predict | 1 | 48.0625 | 56.7516 | 63.3323 | 20.36 |
+| /predict | 8 | 62.8858 | 87.3863 | 94.4059 | 116.48 |
+| /explain | 1 | 49.4877 | 69.1862 | 86.553 | 19.48 |
+| /explain | 8 | 65.9397 | 117.2861 | 152.4869 | 104.08 |
+| /predict/batch | 1 | 53.8403 | 67.7663 | 72.8853 | 18.01 |
+| /predict/batch | 8 | 67.3221 | 154.8787 | 169.7539 | 96.49 |

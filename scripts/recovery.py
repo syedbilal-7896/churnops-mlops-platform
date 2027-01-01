@@ -8,6 +8,7 @@ import time
 from http.client import HTTPConnection, HTTPException
 from urllib.request import urlopen
 
+from scripts.alerts import Notifications, receiver
 from scripts.watchdog import QUERY_PATH, READY, inspect_stack, report
 
 QUERY = "http://127.0.0.1:9090/api/v1/query?query=up%7Bjob%3D%22churnops%22%7D"
@@ -98,9 +99,10 @@ def verify_outage(service):
     if failed != expected[service]:
         raise RuntimeError(f"Unexpected failure pattern during {service} outage")
     print(f"Watchdog isolated {service} outage", flush=True)
+    return checks
 
 
-def restart(service):
+def restart(service, observe=verify_outage):
     if (
         os.getenv("GITHUB_ACTIONS") != "true"
         or os.getenv("COMPOSE_PROJECT_NAME") != "churnops_ci"
@@ -109,7 +111,7 @@ def restart(service):
         raise RuntimeError("Requires disposable CI monitoring service")
     try:
         subprocess.run(["docker", "compose", "stop", service], check=True, timeout=45)
-        verify_outage(service)
+        observe(service)
     finally:
         subprocess.run(["docker", "compose", "start", service], check=True, timeout=45)
 
@@ -127,7 +129,11 @@ def check_stack(since):
 
 
 def restart_monitors(
-    change=restart, probe=check_stack, pause=time.sleep, clock=time.monotonic
+    change=restart,
+    probe=check_stack,
+    pause=time.sleep,
+    clock=time.monotonic,
+    recovered=None,
 ):
     for service in ("prometheus", "grafana"):
         start = clock()
@@ -137,6 +143,8 @@ def restart_monitors(
         while clock() < deadline:
             try:
                 if probe(since):
+                    if recovered:
+                        recovered(service)
                     print(
                         f"{service} recovery verified in {clock() - start:.2f}s",
                         flush=True,
@@ -156,7 +164,39 @@ if __name__ == "__main__":
         or os.getenv("COMPOSE_PROJECT_NAME") != "churnops_ci"
     ):
         raise SystemExit("Requires disposable CI stack")
-    rehearse(observe=verify_outage)
-    check_grafana()
-    print("Recovery verified: healthy, unavailable, healthy")
-    restart_monitors()
+    with receiver() as (port, received):
+        channel = Notifications(port)
+        started = {}
+
+        def observe(service):
+            checks = verify_outage(service)
+            channel.update(checks)
+            channel.update(checks)  # Same sample must not send a second notification.
+            print(
+                f"{service} detection and delivery in {time.monotonic() - started[service]:.2f}s",
+                flush=True,
+            )
+
+        def resolved(service):
+            checks = inspect_stack()
+            if report(checks):
+                raise RuntimeError(f"{service} recovery incomplete")
+            channel.update(checks)
+
+        def cycle(service):
+            started[service] = time.monotonic()
+            restart(service, observe)
+
+        def worker(action):
+            if action == "stop":
+                started["api"] = time.monotonic()
+            compose(action)
+
+        rehearse(change=worker, observe=observe)
+        check_grafana()
+        resolved("api")
+        print("Recovery verified: healthy, unavailable, healthy")
+        restart_monitors(change=cycle, recovered=resolved)
+        if len(received) != 6 or channel.sent != 6 or channel.active:
+            raise RuntimeError("Expected three complete outage notification pairs")
+        print("Local delivery verified for all three outages")

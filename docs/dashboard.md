@@ -13,3 +13,7 @@ Run `streamlit run dashboard/app.py` from the repository root with the developme
 If data is missing, run `make data`. A missing artifact disables prediction. Verify the trusted artifact checksum and schema if loading fails. No uploads are written to disk by the dashboard code. Keep access local and use synthetic records only.
 
 Run `python -m pytest -q tests/test_dashboard.py` for headless navigation and interaction checks. These tests do not establish browser-level rendering quality.
+
+## Browser exercise · 1 January 2027
+
+A local Chromium session opened all twelve sections at 1440 × 990 without a rendered Streamlit exception. An invalid one-column CSV produced the template-header error. Downloading the synthetic template, uploading it and downloading predictions yielded one row with probability 0.00577246 and alert false. Captured a second overview at 390 × 844. This checks one browser and one synthetic example. Keyboard navigation, screen readers and real mobile devices require separate review.
