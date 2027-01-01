@@ -33,3 +33,7 @@ The [host watchdog](docs/observability.md#checking-the-monitors-from-the-host) c
 ## 2027-01-01 · Day 5
 
 Added a [local notification drill](docs/alerting.md), stricter rollout verification and a private prospective study reservation command. Local checks passed with 182 tests, 96.15% package coverage, Ruff and mypy. Scripts are outside the coverage figure. The [open requirements](reports/acceptance.csv) separate local exercises from hosted evidence. See [PR #5](https://github.com/syedbilal-7896/churnops-mlops-platform/pull/5) for the commit-specific CI and inventory results. No model or serving change. Keep #4 and #6 open.
+
+### Day 5 follow-up · Recovery, access and prospective intake
+
+210 tests passed locally with 96.15% statement coverage of src/churnops. Ruff and mypy passed. The [restore exercise](docs/incident-response.md) launched the protected scorer with only the 15 API pins. The [receiver](docs/alerting.md) retained receipts across a process restart. Keyboard navigation covered all twelve sections. The [study precheck](docs/external-validation.md) now binds both enrollment minima to an independently pinned receipt. External sign-off remains outstanding. Check [PR #5](https://github.com/syedbilal-7896/churnops-mlops-platform/pull/5) for fresh scans and container checks. Neither release nor deployment is approved.

@@ -20,3 +20,19 @@ Stop routing to the affected instance. If /ready returns 503, check the configur
 Run the [host check](observability.md#checking-the-monitors-from-the-host) before restarting anything. Record its JSON, UTC time and deployed revision. If direct API checks succeed but monitoring fails, pause rollouts and check the affected service first. With the original Compose environment and secrets available, run `docker compose -f compose.yaml -f monitoring/compose.yaml ps -a`. Check the failed service's startup diagnostics privately. Once the cause is resolved, use the same Compose files with `start prometheus` or `start grafana` for an existing stopped container. Avoid restarting the worker to fix a monitoring failure.
 
 Wait for a new scrape, rerun the host check and confirm a current value through Grafana. Complete the protected scoring smoke test before resuming rollouts. Escalate persistent or mixed failures. A missing host check needs independent investigation from another machine.
+
+### Isolated serving restore
+
+From a clean reviewed checkout on Linux, create a fresh environment outside Git and exercise the protected API without cloud credentials.
+
+```bash
+runtime=$(mktemp -d)
+python3.12 -m venv "$runtime/api"
+"$runtime/api/bin/python" -m pip install --only-binary=:all: -r locks/api.txt
+"$runtime/api/bin/python" -m pip check
+"$runtime/api/bin/python" -m scripts.restore
+```
+
+The [drill](../scripts/restore.py) copies only the API Dockerfile, API lock, three source files and pinned linear JSON into private temporary storage. It rejects changed tracked inputs, linked paths, oversized files and a mismatched scorer. A separate in-memory manifest from the original checkout verifies the backup and the new restore directory. The subprocess uses the restored modules, a disposable key and loopback. It runs the rollout canary including unauthorized requests, model identity, batch parity and explanation arithmetic. No deploy hook is invoked. Temporary data is discarded on exit.
+
+A local run on the API lock at 25ed1b6 took 4.286 seconds from restoration through shutdown, excluding installation and backup creation. These six inputs were unchanged in this revision. This single measurement cannot set an availability objective. The checkout itself must be trusted. For a real incident require separately authenticated checksums and retained approved images. Registry storage, alert history, provider infrastructure and off-host backup retention remain outside this drill. A mismatch requires stopping recovery and checking provenance, never updating a pin to fit the backup.

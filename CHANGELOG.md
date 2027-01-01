@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Rehearse isolated serving restores, persist local delivery receipts, check registered enrollment limits and improve keyboard and chart access.
 - Rehearse local firing and recovery notifications, validate rollout explanations and reserve prospective protocols before outcome access.
 - Detect isolated API, Prometheus and Grafana outages from the host and require matching scrape timestamps during recovery.
 - Pin and verify the three OpenTelemetry trace exporters in the Prometheus derivative.

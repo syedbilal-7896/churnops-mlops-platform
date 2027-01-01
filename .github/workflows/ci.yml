@@ -26,6 +26,13 @@ jobs:
           OPENBLAS_NUM_THREADS: "1"
           OMP_NUM_THREADS: "1"
       - run: python scripts/evidence.py && make drill
+      - name: Restore the API in a clean runtime
+        run: |
+          python -m venv "$RUNNER_TEMP/restore-api"
+          runtime="$RUNNER_TEMP/restore-api/bin/python"
+          "$runtime" -m pip install --only-binary=:all: -r locks/api.txt
+          "$runtime" -m pip check
+          "$runtime" -m scripts.restore
       - run: pip install mypy==2.5.0 && python -m mypy --ignore-missing-imports src/churnops
       - run: make docker-up
       - run: curl -fsS http://localhost:8000/ready && curl -fsS http://localhost:8501/_stcore/health

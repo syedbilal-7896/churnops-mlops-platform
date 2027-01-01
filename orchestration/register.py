@@ -33,14 +33,7 @@ def unique(pairs):
     return dict(pairs)
 
 
-def register(directory: Path, protocol: Path, artifact: Path, approval: Path) -> Path:
-    """Record metadata only. No access to predictors or outcomes."""
-    if (
-        directory.is_symlink()
-        or not directory.is_dir()
-        or directory.stat().st_mode & 0o077
-    ):
-        raise ValueError("Use a private directory")
+def study(protocol: Path, artifact: Path) -> tuple[bytes, dict]:
     if (
         protocol.is_symlink()
         or not protocol.is_file()
@@ -54,6 +47,7 @@ def register(directory: Path, protocol: Path, artifact: Path, approval: Path) ->
         "model_sha256",
         "threshold",
         "minimum_per_class",
+        "minimum_total",
         "horizon_months",
     }
     if (
@@ -72,11 +66,26 @@ def register(directory: Path, protocol: Path, artifact: Path, approval: Path) ->
         or not math.isfinite(threshold)
         or type(plan["minimum_per_class"]) is not int
         or plan["minimum_per_class"] < 30
+        or type(plan["minimum_total"]) is not int
+        or plan["minimum_total"] < max(200, 2 * plan["minimum_per_class"])
         or type(plan["horizon_months"]) is not int
         or plan["horizon_months"] != 3
         or plan["model_sha256"] != digest(artifact)
     ):
         raise ValueError("Incompatible protocol or model")
+    return raw, plan
+
+
+def register(directory: Path, protocol: Path, artifact: Path, approval: Path) -> Path:
+    """Record metadata only. No access to predictors or outcomes."""
+    if (
+        directory.is_symlink()
+        or not directory.is_dir()
+        or directory.stat().st_mode & 0o077
+    ):
+        raise ValueError("Use a private directory")
+    raw, plan = study(protocol, artifact)
+    key = plan["study_id"]
     record = {
         "study": plan,
         "protocol_sha256": hashlib.sha256(raw).hexdigest(),

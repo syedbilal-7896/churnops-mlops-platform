@@ -5,7 +5,7 @@ A telecom team has limited outreach capacity. How many customers would a model f
 
 **Serving** · FastAPI and Streamlit use the same calibrated logistic scorer. The research model stays offline. No public deployment or production alias is active.
 
-**Engineering** · 182 tests passed locally with 96.15% package statement coverage. [Alert delivery](docs/alerting.md) · [Prospective cohort design](docs/external-validation.md) · [Release gates](docs/release-readiness.md) · [Security audit](docs/security-audit.md) · [Protected HTTP benchmark](docs/performance-report.md) · [Mobile view](reports/mobile.png)
+**Engineering** · 210 tests passed locally with 96.15% package statement coverage. [Alert delivery](docs/alerting.md) · [Prospective cohort design](docs/external-validation.md) · [Release gates](docs/release-readiness.md) · [Security audit](docs/security-audit.md) · [Protected HTTP benchmark](docs/performance-report.md) · [Mobile view](reports/mobile.png)
 
 **Offline result** · The frozen LightGBM challenger identified 80 of 87 churn cases with 33 false alarms on 601 held-out records. [Evaluation and limitations](docs/final-evaluation.md) · [Security review](https://github.com/syedbilal-7896/churnops-mlops-platform/issues/6)
 

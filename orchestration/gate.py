@@ -48,6 +48,8 @@ def prospective(
     attestation: Path,
     *,
     with_features: bool = False,
+    minimum_per_class: int = 30,
+    minimum_total: int = 200,
 ) -> str:
     """Check independently reviewed metadata before allowing a human audit."""
     import calendar
@@ -58,6 +60,13 @@ def prospective(
 
     from churnops.schema import Customer
 
+    if (
+        type(minimum_total) is not int
+        or type(minimum_per_class) is not int
+        or minimum_total < 200
+        or minimum_per_class < 30
+    ):
+        return "blocked: invalid study limits"
     fields = list(Customer.model_fields) if with_features else []
 
     def bounded(path, limit):
@@ -152,7 +161,7 @@ def prospective(
             if with_features and maturity != l:
                 return "blocked: incompatible horizon"
             counts[int(outcome)] += 1
-        if sum(counts) < 200 or min(counts) < 30:
+        if sum(counts) < minimum_total or min(counts) < minimum_per_class:
             return "blocked: insufficient evidence"
         return "review required: eligible for cohort audit"
     except (ValueError, OSError, csv.Error, OverflowError, RecursionError):

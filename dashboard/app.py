@@ -89,7 +89,9 @@ def parse_batch(raw: bytes) -> pd.DataFrame:
 
 def chart(fig):
     fig.update_layout(
-        height=325, margin={"l": 12, "t": 25, "b": 15, "r": 12}, showlegend=False
+        height=325,
+        margin={"l": 12, "t": 25, "b": 15, "r": 12},
+        showlegend=bool(fig.layout.showlegend),
     )
     st.plotly_chart(
         fig, width="stretch", config={"displaylogo": False, "scrollZoom": False}
@@ -114,6 +116,7 @@ def run():
     [data-testid="stMainBlockContainer"] {max-width:1200px;padding-top:4rem}
     [data-testid="stSidebar"] [role="radiogroup"] label {padding:4px 8px;border-radius:8px}
     [data-testid="stSidebar"] label:has(input:checked){background:rgba(22,170,148,.15)}
+    [data-testid="stSidebar"] label:has(input:focus-visible){outline:3px solid currentColor;outline-offset:1px}
     [data-testid="stMetric"] {border-top:3px solid #1ba391}
     .co-hero{background:linear-gradient(115deg,#102c3b,#104a50);border-radius:16px;padding:20px 26px;color:white}
     .co-hero small{font-weight:700;letter-spacing:.13em;color:#8ce8d4}
@@ -192,6 +195,9 @@ def run():
                 labels={"ap": "Average precision", "model": ""},
             )
         )
+        with st.expander("Read average precision by model"):
+            for row in view.itertuples():
+                st.text(f"{row.model} — average precision {row.ap:.4f}")
         results(view)
         return
     if i == 7:
@@ -285,12 +291,19 @@ def run():
             fig.add_hline(y=df.churn.mean(), line_dash="dot", line_color="#d29337")
             chart(fig)
             st.caption(
-                "Dotted line = overall training churn. Hover for counts. Differences between cohorts do not establish cause."
+                "The dotted line shows overall training churn. Expand the counts below for details. Differences between cohorts do not establish cause."
             )
             if i == 0:
                 st.write(
                     "Open **Customer intelligence** for complaint and tariff breakdowns, or **Individual churn prediction** to try a synthetic record."
                 )
+            with st.expander("Read churn counts by group"):
+                for group, records, churned, rate in view.itertuples(
+                    index=False, name=None
+                ):
+                    st.write(
+                        f"{label} {group} — {churned:,} of {records:,} records churned ({rate:.1%})."
+                    )
             results(view)
             return
         if i == 8:
@@ -431,6 +444,9 @@ def run():
             ("Flagged records", int(flags.sum())),
             ("Review share", f"{flags.mean():.1%}"),
         )
+        st.caption(
+            f"Median score {p.median():.1%}. The dashed line marks the review threshold of {m['threshold']:.1%}."
+        )
         chart(
             px.histogram(
                 x=p,
@@ -468,6 +484,10 @@ def run():
                 color_discrete_map={True: "#D88325", False: "#078579"},
             )
         )
+
+        with st.expander("Read all nine log-odds contributions"):
+            for feature, term in view.items():
+                st.text(f"{LABELS[feature]} — {term:+.5f} log odds")
 
 
 if __name__ == "__main__":

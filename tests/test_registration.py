@@ -18,6 +18,7 @@ def case(tmp_path):
         study_id="simulation-01",
         threshold=0.3,
         minimum_per_class=381,
+        minimum_total=2741,
         horizon_months=3,
         model_sha256=hashlib.sha256(model.read_bytes()).hexdigest(),
     )
@@ -46,6 +47,9 @@ def test_reservation(case):
         {"threshold": True},
         {"threshold": float("nan")},
         {"minimum_per_class": 29},
+        {"minimum_total": 761},
+        {"minimum_total": 199, "minimum_per_class": 30},
+        {"minimum_total": 800.0},
         {"model_sha256": "unverified"},
         {"permission_ref": " "},
         {"horizon_months": 4},

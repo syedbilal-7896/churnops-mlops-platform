@@ -16,4 +16,10 @@ Run `python -m pytest -q tests/test_dashboard.py` for headless navigation and in
 
 ## Browser exercise · 1 January 2027
 
-A local Chromium session opened all twelve sections at 1440 × 990 without a rendered Streamlit exception. An invalid one-column CSV produced the template-header error. Downloading the synthetic template, uploading it and downloading predictions yielded one row with probability 0.00577246 and alert false. Captured a second overview at 390 × 844. This checks one browser and one synthetic example. Keyboard navigation, screen readers and real mobile devices require separate review.
+A local Chromium session opened all twelve sections at 1440 × 990 without a rendered Streamlit exception. An invalid one-column CSV produced the template-header error. Downloading the synthetic template, uploading it and downloading predictions yielded one row with probability 0.00577246 and alert false. Captured a second overview at 390 × 844. This checks one browser and one synthetic example. Screen readers and real mobile devices require separate review.
+
+## Keyboard and chart access
+
+Tab to the Workspace radio group, then use the arrow keys to move between pages. The focused label has a three-pixel outline. Use the expandable text below the charts for group counts, model average precision and signed contributions. The risk histogram also reports its median and review threshold in text. The simulated drift overlay keeps its legend.
+
+In a 1440 × 990 Chromium session, Tab reached the selected workspace and eleven ArrowDown presses traversed the remaining sections. Each changed the main heading and retained focus in the group. The computed focus outline on the label changed from none to solid. The accessibility tree exposed separate plot labels and rates but omitted the hover counts. A Streamlit test now checks the paired counts and rates with a synthetic fixture, plus text for model comparisons and all nine contributions. This is a limited keyboard and content check. A screen reader review and formal accessibility audit remain open.

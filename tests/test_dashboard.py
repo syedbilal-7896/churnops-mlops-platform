@@ -80,3 +80,35 @@ def test_missing_and_invalid_snapshot(tmp_path, monkeypatch):
     (raw / "churn.csv").write_text("tampered")
     app.run()
     assert app.error and not app.exception
+
+
+def test_accessible_chart_details(monkeypatch):
+    import pandas as pd
+
+    # Synthetic rows keep the text alternative test independent of the UCI download.
+    exists = Path.exists
+    monkeypatch.setattr(
+        Path, "exists", lambda path: path == Path("data/raw/churn.csv") or exists(path)
+    )
+    monkeypatch.setattr(
+        "churnops.data.load",
+        lambda: pd.DataFrame(
+            {
+                "split": ["train", "train", "train"],
+                "churn": [0, 1, 1],
+                "subscription_length": [12, 12, 36],
+            }
+        ),
+    )
+    app = AppTest.from_file(str(APP), default_timeout=30).run()
+    assert app.expander[0].label == "Read churn counts by group"
+    counts = app.expander[0].markdown
+    assert len(counts) == 2
+    assert "1 of 2 records churned (50.0%)" in counts[0].value
+    assert all("records churned (" in line.value for line in counts)
+    app.radio[0].set_value("Explainable AI").run()
+    assert len(app.expander[0].text) == len(Customer.model_fields)
+    assert all("log odds" in line.value for line in app.expander[0].text)
+    app.radio[0].set_value("Model performance").run()
+    assert len(app.expander[0].text) >= 8
+    assert all("average precision" in line.value for line in app.expander[0].text)

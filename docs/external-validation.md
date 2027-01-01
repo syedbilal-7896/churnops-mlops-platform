@@ -48,6 +48,18 @@ mkdir -m 700 "$HOME/churnops-studies"
 python -m orchestration.register "$HOME/churnops-studies" plan.json candidate.json approval.pdf
 ```
 
-The JSON object requires a lowercase study_id (3–64 letters, digits or hyphens, beginning with a letter), model_sha256 of the supplied candidate, threshold strictly between zero and one, horizon_months equal to 3 and an integer minimum_per_class of at least 30. Set the latter using the precision analysis above. Thirty is only the screening floor. Include nonempty strings for sampling_frame, exclusions, subgroups, failure_rule, endpoint, permission_ref, linkage_ref and review_ref. Reject duplicate JSON keys and extra fields.
+The JSON object requires a lowercase study_id (3–64 letters, digits or hyphens, beginning with a letter), model_sha256 of the supplied candidate, threshold strictly between zero and one, horizon_months equal to 3 and an integer minimum_per_class of at least 30. Also require integer minimum_total of at least 200 and at least twice minimum_per_class. Set both from a prespecified sampling design. Thirty is only the screening floor. Include nonempty strings for sampling_frame, exclusions, subgroups, failure_rule, endpoint, permission_ref, linkage_ref and review_ref. Reject duplicate JSON keys and extra fields.
 
 The [reservation tool](../orchestration/register.py) records the design, file digests and local UTC time with exclusive creation. It refuses a second reservation for the same ID. Preserve the receipt in independently controlled storage and verify signatures, cutoff chronology, enrollment size and actual eligibility separately. Local files can be changed by their owner. A receipt alone cannot prove approval, timing or independence. It never authorizes scoring, unblinding, training or promotion. An interrupted write requires independent reconciliation before reuse.
+
+### Custodian check before routing to an independent reviewer
+
+Record the receipt SHA-256 with an independent custodian before enrollment. The custodian must authenticate the chosen receipt, the provider's evidence and its association with the exact cohort. Require registration by the cutoff date in UTC and predictions strictly after cutoff. Older receipts without minimum_total fail this check. Preserve them unchanged. Require an independently reviewed new reservation before enrollment in a new study. Never retrofit a design to existing outcomes.
+
+Only an authorized custodian with permission to access mature labels may run this step. Use the full nine-feature [intake format](pipeline.md) and a trusted digest retrieved separately from the study files. Supply the cutoff as an ISO calendar date.
+
+```bash
+python -m orchestration.precheck "$RECEIPT" "$TRUSTED_SHA256" plan.json candidate.json approval.pdf cohort.csv history.txt manifest.json "$CUTOFF"
+```
+
+The [study check](../orchestration/precheck.py) verifies the receipt, design, candidate and approval before opening cohort data. It applies the full prospective gate in one pass using both registered minima. A successful exit only routes to human review. The standalone Prefect intake screen retains its generic floors and cannot establish study readiness. Do not infer independent sampling units from unique IDs or treat the local timestamp as proof of sequence. Respect the registered stopping rule even if a sample falls short. No counts, predictions or metrics are printed.
