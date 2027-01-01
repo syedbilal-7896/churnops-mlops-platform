@@ -1,5 +1,9 @@
 # Development log
 
+## 2027-01-01 · Public scoring lab
+
+Verified [Pages](https://syedbilal-7896.github.io/churnops-mlops-platform/) at a834600. Added scenario pinning, signed contribution explanations and [operator-triggered delivery with a rollback drill](browser-lab.md). Full-platform Assurance and independent cohort requirements remain open.
+
 ## 2026-12-28 · Day 1
 
 Verified UCI download, pinned CSV checksum and exercised atomic replacement. Python 3.12 locally passed Ruff and 7 tests with 44 of 45 statements covered. Real intake returned 3,150 rows and 300 repeats. See issue #1. GitHub Actions is tracked on the PR.

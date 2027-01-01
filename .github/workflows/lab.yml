@@ -21,7 +21,12 @@ jobs:
           "$py" -m pip check
           node --version
           node --check demo/app.js
+          export GIT_INDEX_FILE="$RUNNER_TEMP/site-index"
           PYTHONPATH=src "$py" -m scripts.lab "$RUNNER_TEMP/site"
+          for f in "$RUNNER_TEMP"/site/*; do git update-index --add --cacheinfo 100644,"$(git hash-object -w "$f")","${f##*/}"; done
+          git write-tree
+      - name: Exercise Pages delivery and recovery offline
+        run: bash scripts/pages-drill.sh "$RUNNER_TEMP/site"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: browser-lab-${{ github.sha }}

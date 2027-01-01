@@ -25,8 +25,22 @@
   const fields = Object.keys(labels);
   const signed = n => (n > 0 ? "+" : "") + n.toFixed(4);
   const percent = n => (100 * n).toFixed(1) + "%";
+  let baseline = sample;
+  let current;
+  function compare(row, probability) {
+    const pinned = window.score(baseline).probability;
+    const difference = (probability - pinned) * 100;
+    byId("base").setAttribute("width", String(100 * pinned));
+    byId("reference").textContent = "Pinned " + percent(pinned);
+    byId("delta").textContent = (difference > 0 ? "+" : "") + difference.toFixed(2) + " pp";
+    const changes = fields.filter(field => baseline[field] !== row[field]);
+    byId("changes").textContent = changes.length
+      ? "Current " + percent(probability) + " · Changed: " + changes.map(field => labels[field]).join(", ") + "."
+      : "Current " + percent(probability) + " · Same profile. Differences are in percentage points (pp).";
+  }
   function fail(message) {
     byId("result").hidden = true;
+    byId("breakdown").hidden = true;
     byId("error").textContent = message;
     byId("error").hidden = false;
   }
@@ -34,6 +48,9 @@
   function explain(terms) {
     const scale = Math.max(...Object.values(terms).map(Math.abs), 1e-9);
     const items = Object.entries(terms).sort((a,b) => Math.abs(b[1]) - Math.abs(a[1]));
+    const [top, term] = items[0];
+    byId("why").textContent = labels[top] + " has the largest absolute term for this profile, pushing the score " +
+      (term < 0 ? "down" : "up") + " relative to the zero reference.";
     byId("contributions").replaceChildren(...items.map(([field, value]) => {
       const item = document.createElement("li");
       const label = document.createElement("span");
@@ -74,7 +91,10 @@
       byId("risk").dataset.risk = risk;
       byId("version").textContent = version;
       byId("fill").setAttribute("width", String(100 * probability));
-      byId("marker").setAttribute("d", "M" + (100 * threshold) + " 0V5");
+      byId("arc").setAttribute("stroke-dasharray", (100 * probability) + " 100");
+      byId("marker").setAttribute("transform", "rotate(" + (180 * threshold) + " 115 115)");
+      current = row;
+      compare(row, probability);
       byId("threshold").textContent = "Review at " + percent(threshold);
       explain(contributions);
       const sum = Object.values(contributions).reduce((a,b) => a + b, 0);
@@ -83,6 +103,7 @@
         percent(probability) + ". Values are rounded for display.";
       byId("error").hidden = true;
       byId("result").hidden = false;
+      byId("breakdown").hidden = false;
     } catch {
       fail("Scoring unavailable. Reload the reviewed model files.");
     }
@@ -112,7 +133,8 @@
       wrapper.append(label, control);
       byId("fields").append(wrapper);
     }
-    byId("reset").addEventListener("click", () => load(sample));
+    byId("reset").addEventListener("click", () => { baseline = sample; load(sample); });
+    byId("pin").addEventListener("click", () => { baseline = current; update(); });
     byId("example").addEventListener("click", () => load({...sample, frequency_of_use:12,
       seconds_of_use:240, distinct_called_numbers:6, complains:1}));
     load(sample);

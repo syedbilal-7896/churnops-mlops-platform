@@ -1,5 +1,9 @@
 # Changelog
 
+## 2027-01-01 · Public scoring lab
+
+Verified [Pages](https://syedbilal-7896.github.io/churnops-mlops-platform/) at a834600. Added scenario pinning, signed contribution explanations and [operator-triggered delivery with a rollback drill](docs/browser-lab.md). Full-platform Assurance and independent cohort requirements remain open.
+
 ## Unreleased
 - Package a separate synthetic browser lab with linear scorer parity checks. Preserve the complete local dashboard and existing release gates.
 - Rehearse isolated serving restores, persist local delivery receipts, check registered enrollment limits and improve keyboard and chart access.

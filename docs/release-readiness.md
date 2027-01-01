@@ -1,6 +1,6 @@
 # Release candidate review · no tag authorized
 
-This is an internal engineering assessment. No production alias, release or deployment is approved.
+This is an internal engineering assessment. Only the [educational scoring lab](https://syedbilal-7896.github.io/churnops-mlops-platform/) is public. Platform release, commercial deployment and production promotion remain blocked.
 
 | Priority and reviewer | Evidence | Required acceptance | Status |
 |---|---|---|---|
@@ -8,7 +8,7 @@ This is an internal engineering assessment. No production alias, release or depl
 | P0 Data science | One closed historical cohort, missing effective dates and identities | [Independent licensed cohort](external-validation.md), consistent feature cutoffs and mature outcomes before operational claims | Blocked |
 | P1 ML engineering | [Validation](challenger.md), [review](independent-review.md), JSON parity and sandbox rollback | Preserve candidate identity and require independent approval before changing any alias | Local rehearsal verified, live promotion deferred |
 | P1 Operations | [Telemetry](observability.md), [incident response](incident-response.md) | Protected scrape, tested alerts and hosted recovery evidence | Local alert receiver tested, external routing and hosted recovery pending |
-| P1 Delivery | No public URL | Approved free hosting, edge controls, CI-gated rollout and remote rollback | Blocked |
+| P1 Delivery | No public API or Streamlit URL | Approved free hosting, edge controls, CI-gated rollout and remote rollback | Blocked |
 | P1 QA | 210 tests, 96.15% of 571 package statements locally | Require exact-head CI and assurance before merge | Local pass, security blocked |
 | P2 Reliability | [Performance](performance-report.md), 624 synthetic requests | Repeat on isolated hardware and verify service objectives | Local measurements only |
 | P2 Reproduction | Locked dependencies, DVC and local MLflow | Verify install and checksums on target platform, archive immutable images and backups | Partial |

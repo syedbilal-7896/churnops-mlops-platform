@@ -1,6 +1,6 @@
-# Browser lab · educational preview
+# Browser lab · public educational demo
 
-This is a small independent demonstration for a recruiter. The [12-section Streamlit dashboard](dashboard.md) remains available for a deeper local tour. No hosting or new release policy has been activated.
+This is a small independent demonstration for a recruiter. The [12-section Streamlit dashboard](dashboard.md) remains available for a deeper local tour. [Open the public demo](https://syedbilal-7896.github.io/churnops-mlops-platform/). Only this static artifact is hosted.
 
 ## Run on a laptop
 
@@ -23,8 +23,17 @@ Model parameters are public and inspectable. Client-side validation is for usabi
 
 [Parity checks](../scripts/check-lab.cjs) compare the known smoke example, lower and upper bounds and 1,000 seeded synthetic records. Require identical labels, threshold, version and contributions and absolute probability error at most 1e-12. The measured maximum was 2.78e-16. This finite check cannot prove agreement for every floating-point input. No conversion or evaluation of the offline challenger occurs.
 
-## Proposed deployment procedure · approval required
+## Demonstration and delivery
 
-The [packaging workflow](../.github/workflows/lab.yml) has read-only repository permissions. It cannot deploy. Keep the existing full Assurance requirement. A proposed exception would allow only the five-file educational artifact to be considered for Pages while unrelated inventories remain red. It would require separate owner approval, trusted revision review, clean builder dependency checks and independent inspection of the artifact and browser tests. It would never approve an affected Python environment, the full PR, operational model promotion or a platform release.
+Pin a profile and change one field. The delta is a difference in percentage points calculated before rounding. Contributions are signed log-odds terms relative to zero inputs. Neither comparison measures causal effects.
 
-After applicable approvals, configure a protected Pages environment for an approved revision and restrict deployment permissions to a separate trusted job. Never promote a fork artifact. Publish only the verified output directory. Compare all five HTTPS asset digests to the approved manifest, verify mobile and desktop examples and invalid inputs, check for unexpected traffic and retain the previous verified artifact. On failure restore the prior approved artifact and repeat checks, or unpublish if none exists. Until that drill succeeds the public demonstration remains pending.
+The initial Pages commit a834600 was verified over HTTPS against all five assets. Desktop and mobile Chromium exercised the retrieved bundle. The platform Assurance gate still applies to the full stack.
+
+Run the read-only Browser lab workflow and check the matching source SHA, build log, independent static asset review and builder dependency inventory. Extract its trusted artifact to dist-lab. Never publish fork artifacts. Confirm the printed candidate tree against the reviewed build before providing it to the operator command. Use a clean authenticated clone with origin pointing to this repository and your own Git attribution.
+
+```bash
+bash scripts/pages-drill.sh dist-lab
+bash scripts/pages.sh dist-lab "$APPROVED_TREE" "$LAST_VERIFIED_PAGES_COMMIT"
+```
+
+The operator starts delivery manually. The script verifies the previous revision over HTTPS, pushes only the five approved files, and checks each live file. Pages automatically builds from gh-pages. After 30 unsuccessful polls the script attempts a forward rollback and checks all five files again. A concurrent branch update prevents a non-fast-forward push. Exit 7 means recovery succeeded after a failed deployment. On any other failure inspect the branch and Pages logs before retrying. If interrupted after publication, compare the live assets manually and restore the last approved tree via a new commit if necessary. Verify the default, example, pin, reset and invalid input after delivery. The CI drill uses a disposable Git remote and simulated HTTP, not a live outage.
