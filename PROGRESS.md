@@ -1,5 +1,11 @@
 # Release checkpoint
 
+## 2027-01-02 · Day 6 · Public lab verification
+
+Verified the redesigned browser scoring lab from commit 12df680. Scenario pinning, percentage-point comparison, signed log-odds contributions, invalid-input handling, desktop/mobile Chromium flows and 1,003 seeded parity cases passed. The Browser Lab workflow and both CI workflows passed. The Pages artifact was retrieved and all five HTTPS assets matched the reviewed build. A disposable Git repository exercised a failed delivery followed by rollback and a successful delivery.
+
+The full platform Assurance workflow remains intentionally failed for the development LightGBM/Pillow advisories, the dashboard Pillow advisory and Grafana findings. The static lab is isolated from those environments. PR #5 remains open, Issue #6 remains a release blocker, and the historical holdout stays sealed.
+
 ## 2027-01-01 · Public scoring lab
 
 Verified [Pages](https://syedbilal-7896.github.io/churnops-mlops-platform/) at a834600. Added scenario pinning, signed contribution explanations and [operator-triggered delivery with a rollback drill](docs/browser-lab.md). Full-platform Assurance and independent cohort requirements remain open.
