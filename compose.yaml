@@ -1,17 +1,32 @@
 services:
   api:
     build: .
-    image: churnops:local
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,nodev,size=128m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1g
+    pids_limit: 128
+    image: churnops-api:local
     ports: ["127.0.0.1:8000:8000"]
     environment:
+      CHURNOPS_MODE: ${CHURNOPS_MODE:-local}
       CHURNOPS_API_KEY: ${CHURNOPS_API_KEY:-}
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/ready')"]
       interval: 5s
       retries: 12
   dashboard:
-    image: churnops:local
-    pull_policy: never
+    build:
+      context: .
+      dockerfile: Dockerfile.dashboard
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,nodev,size=128m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1g
+    pids_limit: 128
+    image: churnops-dashboard:local
     depends_on:
       api:
         condition: service_healthy

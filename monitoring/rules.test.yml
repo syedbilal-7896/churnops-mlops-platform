@@ -1,0 +1,115 @@
+rule_files:
+  - alerts.yml
+evaluation_interval: 15s
+tests:
+  - interval: 15s
+    input_series:
+      - series: 'up{job="churnops",instance="api:8000"}'
+        values: '1 0 0 0 0 0 1'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: ScrapeFailed
+        exp_alerts: []
+      - eval_time: 1m15s
+        alertname: ScrapeFailed
+        exp_alerts:
+          - exp_labels:
+              job: churnops
+              instance: api:8000
+            exp_annotations:
+              summary: Check API health, network and metric credentials.
+      - eval_time: 1m30s
+        alertname: ScrapeFailed
+        exp_alerts: []
+  - interval: 15s
+    input_series:
+      - series: 'churnops_requests_total{route="/predict",status="503"}'
+        values: '0+0x19 5+0x26'
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: RepeatedInferenceErrors
+        exp_alerts:
+          - exp_labels: {}
+            exp_annotations:
+              summary: Check readiness and review model loading failures.
+      - eval_time: 11m
+        alertname: RepeatedInferenceErrors
+        exp_alerts: []
+  - interval: 15s
+    input_series:
+      - series: 'up{job="churnops",instance="api:8000"}'
+        values: '1 1 1 1 1 1 1'
+      - series: 'churnops_model_ready{job="churnops",instance="api:8000"}'
+        values: '1 0 0 0 0 0 1'
+      - series: 'churnops_model_ready{job="churnops",instance="other:8000"}'
+        values: '1+0x6'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: ModelNotReady
+        exp_alerts: []
+      - eval_time: 1m15s
+        alertname: ModelNotReady
+        exp_alerts:
+          - exp_labels: {job: churnops, instance: "api:8000"}
+            exp_annotations:
+              summary: Check model readiness, artifact integrity and metric compatibility.
+      - eval_time: 1m30s
+        alertname: ModelNotReady
+        exp_alerts: []
+  - interval: 15s
+    input_series:
+      - series: 'up{job="churnops",instance="api:8000"}'
+        values: '1+0x4 0+0x4'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: ModelNotReady
+        exp_alerts:
+          - exp_labels: {job: churnops, instance: "api:8000"}
+            exp_annotations:
+              summary: Check model readiness, artifact integrity and metric compatibility.
+      - eval_time: 2m15s
+        alertname: ModelNotReady
+        exp_alerts: []
+      - eval_time: 2m15s
+        alertname: ScrapeTargetMissing
+        exp_alerts: []
+  - interval: 15s
+    input_series:
+      - series: 'up{job="churnops",instance="api:8000"}'
+        values: '1 stale _ _ _ _ 1'
+      - series: 'up{job="churnops",instance="other:8000"}'
+        values: '1+0x6'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: ScrapeTargetMissing
+        exp_alerts: []
+      - eval_time: 1m15s
+        alertname: ScrapeTargetMissing
+        exp_alerts:
+          - exp_labels: {job: churnops, instance: "api:8000"}
+            exp_annotations:
+              summary: Check the configured API scrape target and service discovery.
+      - eval_time: 1m30s
+        alertname: ScrapeTargetMissing
+        exp_alerts: []
+  - interval: 15s
+    input_series:
+      - series: 'up{job="churnops",instance="api:8000"}'
+        values: '1 1 1 1'
+      - series: 'churnops_model_ready{job="churnops",instance="api:8000"}'
+        values: '1 _ 0 1'
+    promql_expr_test:
+      # The 15s instant query can still see the older ready value.
+      - eval_time: 15s
+        expr: &watchdog >-
+          (timestamp(up{job="churnops"}) == on(job, instance) timestamp(churnops_model_ready{job="churnops"}))
+          and on(job, instance) ((up{job="churnops"} == 1) and on(job, instance) (churnops_model_ready{job="churnops"} == 1))
+        exp_samples: []
+      - eval_time: 30s
+        expr: *watchdog
+        exp_samples: []
+      - eval_time: 45s
+        expr: *watchdog
+        exp_samples:
+          - labels: '{job="churnops",instance="api:8000"}'
+            value: 45

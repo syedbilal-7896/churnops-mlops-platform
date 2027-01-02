@@ -1,0 +1,21 @@
+{
+  "slope": 0.9914049233554633,
+  "intercept": 0.1687949037065495,
+  "rows": 640,
+  "groups": 568,
+  "default": {
+    "ap": 0.9284288284019109,
+    "brier": 0.03904162927062336
+  },
+  "uncalibrated": {
+    "ap": 0.9162632076960545,
+    "brier": 0.04067928524831847
+  },
+  "calibrated": {
+    "ap": 0.9162632076960545,
+    "brier": 0.039850343971772326
+  },
+  "changed_positive_negative_pairs": 578,
+  "total_pairs": 55744,
+  "calibration_pair_changes": 0
+}

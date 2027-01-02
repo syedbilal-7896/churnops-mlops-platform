@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ChurnOps · Scoring lab</title>
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./model.js"></script>
+  <script defer src="./score.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <header>
+    <nav aria-label="Project">
+      <strong><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#94f3d5"/><path d="M7 20v-5m6 9V9m6 12V12m6 4v-6" stroke="#102e34" stroke-width="3" stroke-linecap="round"/></svg>ChurnOps</strong>
+      <a href="https://github.com/syedbilal-7896/churnops-mlops-platform">View on GitHub</a>
+    </nav>
+  </header>
+  <main>
+    <p class="eyebrow">Telecom &nbsp; / &nbsp; Interactive model lab</p>
+    <h1>What changes churn risk?</h1>
+    <p class="intro">Use nine months of activity to estimate churn by month twelve. Try a fictional profile, then change one field to see how the model responds.</p>
+    <noscript>Enable JavaScript for local scoring.</noscript>
+    <div class="layout">
+      <section class="panel">
+        <div class="heading"><h2>Synthetic subscriber</h2><button type="button" id="reset">Reset</button></div>
+        <p>Use fictional values only. Scores update in this browser.</p>
+        <div id="fields"></div>
+        <button type="button" id="example">Try a low-usage example</button>
+        <p class="hint">Charge bands run from 0 to 10, lowest to highest. Enter usage totals across the observation window.</p>
+      </section>
+      <section aria-label="Model output">
+        <p id="error" role="alert" hidden></p>
+        <div id="result" hidden>
+          <div class="score">
+            <div class="heading"><h2>Churn probability</h2><span id="version"></span></div>
+            <div class="summary" aria-live="polite" aria-atomic="true">
+              <svg viewBox="0 0 230 130" aria-hidden="true">
+                <path d="M15 115 A100 100 0 0 1 215 115" fill="none" stroke="#355455" stroke-width="15" stroke-linecap="round"/>
+                <path id="arc" d="M15 115 A100 100 0 0 1 215 115" fill="none" stroke="#94f3d5" stroke-width="15" stroke-linecap="round" pathLength="100"/>
+                <path id="marker" stroke="#ffd380" stroke-width="3" d="M2 115H29"/>
+              </svg>
+              <strong id="probability"></strong><span id="risk"></span>
+            </div>
+            <div class="heading scale"><span>0%</span><span id="threshold"></span><span>100%</span></div>
+          </div>
+          <div class="panel compare">
+            <div class="heading"><h2>Compare scenarios</h2><button type="button" id="pin">Pin current</button></div>
+            <p>Pin a score and edit the profile to compare estimates.</p>
+            <div class="pair"><span id="reference"></span><strong id="delta"></strong></div>
+            <svg viewBox="0 0 100 11" preserveAspectRatio="none" aria-hidden="true">
+              <path stroke="#e3eceb" stroke-width="4" d="M0 2H100M0 9H100"/>
+              <rect id="base" fill="#566a81" width="0" height="4"/>
+              <rect id="fill" fill="#007965" y="7" width="0" height="4"/>
+            </svg>
+            <p id="changes"></p>
+          </div>
+        </div>
+      </section>
+    </div>
+    <section class="panel breakdown" id="breakdown" hidden>
+      <div>
+        <p class="eyebrow">Model explanation</p>
+        <h2>Inside the prediction</h2>
+        <p id="why"></p>
+        <p>Bars show signed terms in log odds, relative to zero inputs. The zero reference may be outside the valid range. Associations cannot establish the effect of an intervention.</p>
+        <details>
+          <summary>How do the numbers add up?</summary>
+          <p id="math"></p>
+          <p>Each term multiplies one input by its coefficient. These are model terms, not percentage points.</p>
+        </details>
+      </div>
+      <div>
+        <div class="legend" aria-hidden="true"><span>← Lower</span><span>Higher →</span></div>
+        <ol id="contributions"></ol>
+      </div>
+    </section>
+    <footer><strong>Research use only.</strong> This local demonstration uses calibrated logistic regression. Its historical cohort cannot establish future performance. A flag is a cue for review and never authorizes a customer decision.
+      <p>Syed Bilal Hussain · AI-assisted portfolio project · <a href="https://doi.org/10.24432/C5JW3Z">UCI Iranian Churn</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Derived model with nine inputs</p>
+    </footer>
+  </main>
+</body>
+</html>

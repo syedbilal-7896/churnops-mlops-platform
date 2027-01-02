@@ -1,0 +1,20 @@
+{
+  "source": "UCI 563 training only",
+  "simulation": true,
+  "feature": "seconds_of_use",
+  "rows": 1909,
+  "metric": "normalized Wasserstein",
+  "threshold": 0.1,
+  "cases": [
+    {
+      "factor": 1.0,
+      "distance": 0.0,
+      "alert": false
+    },
+    {
+      "factor": 1.5,
+      "distance": 0.42632617795173,
+      "alert": true
+    }
+  ]
+}

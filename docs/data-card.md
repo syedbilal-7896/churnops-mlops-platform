@@ -34,3 +34,7 @@ The 3,150 rows include 300 additional exact matches. With the label excluded, 2,
 Run `make data` then `python -m churnops.data` from the project root. For each row, join the first nine core fields in the table above as decimal integers separated by commas. Interpret the SHA-256 digest as an unsigned big-endian integer modulo five. Bucket zero goes to test, one to validation and the rest to training. This label-blind rule sacrifices exact stratification for stable assignments. The local manifest data/splits.csv links zero-based input indexes to hashes and assignments. [The audit](../reports/quality.json) pins both CSV and manifest digests.
 
 Training has 1,909 rows including 304 churn events (15.9%). Validation has 640 and test 601. Structural collision checks use the full snapshot. Exploratory and selection analyses must leave holdout outcomes sealed. Every evaluated feature set includes the core, so matching vectors stay together in all five variants. If a core field is removed or collapsed, revisit grouping before running a new experiment.
+
+## External cohort screening
+
+[IBM Telco Customer Churn](https://www.ibm.com/docs/en/cognos-analytics/12.1.x?topic=samples-telco-customer-churn) describes a fictional provider and last-month churn. It cannot confirm this study’s month-nine to month-twelve target. Keep it separate. No compatible independent cohort has been verified. Require stable pseudonymous IDs, matching definitions, effective dates and permission evidence before a new prospective protocol.

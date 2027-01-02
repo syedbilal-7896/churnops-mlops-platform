@@ -17,6 +17,6 @@ Day 1 is 2026-12-28 in Karachi. Dates guide work. Failed gates stay open.
 | 39–41 | Prefect retraining only on sufficient new labels, conditional promotion and recovery drills |
 | 42–43 | Load, reliability, security, reproducibility and training-serving parity audit |
 | 44 | Verified screenshots, architecture, data and model cards, technical report and walkthrough |
-| 45 | Independent review, gated v1.0.0, profile, measured resume bullets, LinkedIn draft and 50 interview answers |
+| 45 | Independent review, gated v1.0.0, profile, measured resume bullets, LinkedIn draft and 100 interview answers |
 
-Log decisions and blockers each session. Require green checks on substantial PRs, at least 85% core coverage and no secrets. Report missing evidence explicitly. Keep the final holdout sealed through selection. No repeated tuning against test results.
+Log decisions and blockers each session. Require green checks on substantial PRs, at least 95% package statement coverage and no secrets. Report missing evidence explicitly. The historical evaluation is closed. Never repeat it or use it for model decisions.

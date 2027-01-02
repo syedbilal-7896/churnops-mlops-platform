@@ -1,5 +1,7 @@
 """ChurnOps · training cohort explorer and local inference desk."""
 
+import csv
+import io
 from pathlib import Path
 
 import numpy as np
@@ -36,11 +38,64 @@ DEMO = {
 }
 
 
+LABELS = {
+    "call_failure": "Failed calls",
+    "complains": "Complaint filed",
+    "subscription_length": "Tenure (months)",
+    "charge_amount": "Charge band",
+    "seconds_of_use": "Call time (seconds)",
+    "frequency_of_use": "Calls",
+    "frequency_of_sms": "Text messages",
+    "distinct_called_numbers": "Distinct numbers called",
+    "tariff_plan": "Tariff plan",
+    "age_group": "Age band",
+}
+CODES = {
+    "complains": {0: "No complaint", 1: "Complaint filed"},
+    "tariff_plan": {1: "Pay as you go", 2: "Contract"},
+}
+
+
+def parse_batch(raw: bytes) -> pd.DataFrame:
+    """Parse a strict UTF-8 table without implicit index inference or type coercion."""
+    if len(raw) > 500_000:
+        raise ValueError("File exceeds 500 KB.")
+    reader = csv.reader(io.StringIO(raw.decode("utf-8-sig"), newline=""), strict=True)
+    names = next(reader, [])
+    if names != list(Customer.model_fields):
+        raise ValueError("Use the exact nine headers in template order.")
+    rows = []
+    for n, row in enumerate(reader, 1):
+        if n > 500:
+            raise ValueError("Supply at most 500 data rows.")
+        if len(row) != len(names) or any(
+            not v.isascii() or not v.isdecimal() or len(v) > 5 for v in row
+        ):
+            raise ValueError(
+                f"Record {n} needs nine unsigned whole numbers of at most five digits."
+            )
+        try:
+            rows.append(
+                Customer.model_validate(
+                    dict(zip(names, map(int, row), strict=True))
+                ).model_dump()
+            )
+        except ValueError:
+            raise ValueError(f"Record {n} falls outside the allowed ranges.") from None
+    if not rows:
+        raise ValueError("Supply at least one data row.")
+    return pd.DataFrame(rows)
+
+
 def chart(fig):
     fig.update_layout(
-        height=360, margin={"l": 12, "t": 25, "b": 15, "r": 12}, showlegend=False
+        height=325,
+        margin={"l": 12, "t": 25, "b": 15, "r": 12},
+        showlegend=bool(fig.layout.showlegend),
     )
-    st.plotly_chart(fig, width="stretch")
+    st.plotly_chart(
+        fig, width="stretch", config={"displaylogo": False, "scrollZoom": False}
+    )
 
 
 def metrics(*pairs):
@@ -57,12 +112,39 @@ def results(df):
 
 def run():
     st.set_page_config(page_title="ChurnOps · Retention", page_icon="📶", layout="wide")
-    st.sidebar.title("ChurnOps")
-    st.sidebar.caption("TELECOM   /   RETENTION LAB")
+    st.html("""<style>
+    [data-testid="stMainBlockContainer"] {max-width:1200px;padding-top:4rem}
+    [data-testid="stSidebar"] [role="radiogroup"] label {padding:4px 8px;border-radius:8px}
+    [data-testid="stSidebar"] label:has(input:checked){background:rgba(22,170,148,.15)}
+    [data-testid="stSidebar"] label:has(input:focus-visible){outline:3px solid currentColor;outline-offset:1px}
+    [data-testid="stMetric"] {border-top:3px solid #1ba391}
+    .co-hero{background:linear-gradient(115deg,#102c3b,#104a50);border-radius:16px;padding:20px 26px;color:white}
+    .co-hero small{font-weight:700;letter-spacing:.13em;color:#8ce8d4}
+    .co-hero h1{font-size:clamp(1.65rem,3vw,2.2rem);padding:.35rem 0;color:white;letter-spacing:-.03em}
+    .co-hero p{color:#d8ebee;margin:0;font-size:.95rem}
+    @media(max-width:700px){.co-hero{padding:16px}[data-testid="stMainBlockContainer"]{padding:3.8rem 1rem 3rem}}
+    </style>""")
+    st.sidebar.markdown("## ChurnOps")
+    st.sidebar.caption("TELECOM    /    RETENTION LAB")
     page = st.sidebar.radio("Workspace", PAGES)
     i = PAGES.index(page)
-    st.caption(f"CHURNOPS    /    {i + 1:02}    /    3-MONTH HORIZON")
-    st.title(page)
+    context = [
+        "Historical training cohort",
+        "Historical training cohort",
+        "Local scoring · synthetic input",
+        "Local scoring · synthetic inputs",
+        "In-sample scores",
+        "Local explanation · synthetic input",
+        "Archived validation",
+        "Hypothetical campaign",
+        "Training partition",
+        "Simulated shift",
+        "Local artifact",
+        "Research benchmark",
+    ][i]
+    st.html(f"""<div class="co-hero"><small>CHURNOPS &nbsp; / &nbsp; {i + 1:02} OF 12</small>
+    <h1>{page}</h1><p>{context} &nbsp; · &nbsp; 3-month horizon</p></div>""")
+    st.sidebar.caption("Offline benchmark · No live telemetry")
     if i == 11:
         st.markdown(
             "**Syed Bilal Hussain** · [ChurnOps on GitHub](https://github.com/syedbilal-7896/churnops-mlops-platform)"
@@ -79,8 +161,28 @@ def run():
         if not path.exists():
             st.info("Run the model comparison to populate this view.")
             return
-        df = pd.read_csv(path)
-        key = st.selectbox("Feature scenario", df.scenario.unique())
+        try:
+            df = pd.read_csv(path)
+            if (
+                df.empty
+                or not {"model", "scenario", "ap"}.issubset(df.columns)
+                or not pd.to_numeric(df.ap).between(0, 1).all()
+            ):
+                raise ValueError
+        except (ValueError, OSError):
+            st.error(
+                "Validation report unavailable. Restore the verified models.csv snapshot."
+            )
+            return
+        scenarios = list(df.scenario.unique())
+        key = st.selectbox(
+            "Feature scenario",
+            scenarios,
+            index=scenarios.index("core") if "core" in scenarios else 0,
+        )
+        st.write(
+            "The demo row describes the calibrated logistic model at its recorded threshold. Tree models are research comparisons. Changing the local threshold does not change this archive."
+        )
         view = df[df.scenario == key].sort_values("ap")
         st.caption("Validation comparison · higher average precision is better.")
         chart(
@@ -93,6 +195,9 @@ def run():
                 labels={"ap": "Average precision", "model": ""},
             )
         )
+        with st.expander("Read average precision by model"):
+            for row in view.itertuples():
+                st.text(f"{row.model} — average precision {row.ap:.4f}")
         results(view)
         return
     if i == 7:
@@ -122,7 +227,13 @@ def run():
         from churnops.data import load
 
         with st.spinner("Checking the training partition"):
-            df = load()
+            try:
+                df = load()
+            except (OSError, ValueError):
+                st.error(
+                    "Snapshot failed validation. Run make data to restore the pinned file."
+                )
+                return
             df = df[df.split == "train"].copy()
         st.caption(
             "Training partition only · historical records · no live customer feed"
@@ -133,30 +244,66 @@ def run():
                 ("Observed churn", f"{df.churn.mean():.1%}"),
                 ("Median tenure", f"{df.subscription_length.median():g} mo"),
             )
-            field = st.selectbox(
-                "Compare cohorts",
-                ["complains", "tariff_plan", "age_group", "charge_amount"],
-            )
+            if i == 0:
+                st.subheader("Where does churn concentrate?")
+                df["tenure"] = pd.cut(
+                    df.subscription_length,
+                    [0, 12, 24, 36, 48],
+                    labels=["1–12", "13–24", "25–36", "37–48"],
+                )
+                field = "tenure"
+                label = "Subscription length (months)"
+            else:
+                field = st.selectbox(
+                    "Compare cohorts",
+                    ["complains", "tariff_plan", "age_group", "charge_amount"],
+                    format_func=LABELS.get,
+                )
+                label = LABELS[field]
             view = (
-                df.groupby(field).churn.agg(records="size", rate="mean").reset_index()
+                df.groupby(field, observed=True)
+                .churn.agg(records="size", churned="sum", rate="mean")
+                .reset_index()
             )
+            if field in CODES:
+                view[field] = view[field].map(CODES[field])
             view[field] = view[field].astype(str)
+            fig = px.bar(
+                view,
+                x=field,
+                y="rate",
+                text="rate",
+                custom_data=["records", "churned"],
+                labels={"rate": "Observed churn", field: label},
+                color_discrete_sequence=["#087c73"],
+            )
+            fig.update_traces(
+                texttemplate="%{y:.1%}",
+                textposition="outside",
+                cliponaxis=False,
+                hovertemplate="%{x}<br>%{customdata[1]} of %{customdata[0]} records churned<extra></extra>",
+            )
+            fig.update_yaxes(
+                tickformat=".0%",
+                rangemode="tozero",
+                range=[0, min(1, view.rate.max() * 1.25)],
+            )
+            fig.add_hline(y=df.churn.mean(), line_dash="dot", line_color="#d29337")
+            chart(fig)
             st.caption(
-                "Complaints use 0 for no and 1 for yes. Tariff 1 means pay as you go and 2 means contract."
+                "The dotted line shows overall training churn. Expand the counts below for details. Differences between cohorts do not establish cause."
             )
-            chart(
-                px.bar(
-                    view,
-                    x=field,
-                    y="rate",
-                    hover_data=["records"],
-                    labels={
-                        "rate": "Observed churn",
-                        field: field.replace("_", " ").title(),
-                    },
-                    color_discrete_sequence=["#078579"],
-                ).update_yaxes(tickformat=".0%")
-            )
+            if i == 0:
+                st.write(
+                    "Open **Customer intelligence** for complaint and tariff breakdowns, or **Individual churn prediction** to try a synthetic record."
+                )
+            with st.expander("Read churn counts by group"):
+                for group, records, churned, rate in view.itertuples(
+                    index=False, name=None
+                ):
+                    st.write(
+                        f"{label} {group} — {churned:,} of {records:,} records churned ({rate:.1%})."
+                    )
             results(view)
             return
         if i == 8:
@@ -209,14 +356,27 @@ def run():
         results(pd.DataFrame({"feature": features, "coefficient": weights}))
         return
     if i in (2, 5):
-        st.write("Synthetic customer · edit any field to rescore.")
+        st.write(
+            "Edit any field to rescore a synthetic subscriber. Calls and texts cover nine months. Charge band is an ordinal code, not a currency amount."
+        )
         cols = st.columns(3)
         row = {}
+        schema = Customer.model_json_schema()["properties"]
         for j, k in enumerate(features):
+            if k in CODES:
+                opts = list(CODES[k])
+                row[k] = cols[j % 3].selectbox(
+                    LABELS[k],
+                    opts,
+                    index=opts.index(st.session_state.get("customer", DEMO)[k]),
+                    format_func=CODES[k].get,
+                    key=f"{i}_{k}",
+                )
+                continue
             row[k] = cols[j % 3].number_input(
-                k.replace("_", " ").title(),
-                Customer.model_json_schema()["properties"][k]["minimum"],
-                Customer.model_json_schema()["properties"][k]["maximum"],
+                LABELS[k],
+                schema[k]["minimum"],
+                schema[k]["maximum"],
                 value=st.session_state.get("customer", DEMO)[k],
                 key=f"{i}_{k}",
             )
@@ -232,20 +392,39 @@ def run():
             "template.csv",
             "text/csv",
         )
-        upload = st.file_uploader("Customer CSV", type="csv")
+        with st.expander("Required columns and ranges"):
+            spec = Customer.model_json_schema()["properties"]
+            st.dataframe(
+                pd.DataFrame(
+                    [
+                        {
+                            "Column": k,
+                            "Meaning": LABELS[k],
+                            "Min": spec[k]["minimum"],
+                            "Max": spec[k]["maximum"],
+                        }
+                        for k in features
+                    ]
+                ),
+                hide_index=True,
+            )
+            st.write(
+                "Complaint codes are 0 for no and 1 for yes. Tariff codes are 1 for pay as you go and 2 for contract."
+            )
+        upload = st.file_uploader(
+            "Synthetic customer CSV · UTF-8 · 500 KB maximum",
+            type="csv",
+            max_upload_size=1,
+        )
         if not upload:
             return
-        if upload.size > 500000:
-            st.error("File exceeds 500 KB.")
-            return
         try:
-            df = pd.read_csv(upload, nrows=501)
-            if set(df.columns) != set(features) or not 1 <= len(df) <= 500:
-                raise ValueError
-            for record in df.to_dict("records"):
-                Customer.model_validate(record)
-        except (ValueError, TypeError, pd.errors.ParserError):
-            st.error("Check row count, template headers and integer domains.")
+            df = parse_batch(upload.getvalue())
+        except (csv.Error, UnicodeError):
+            st.error("Unreadable CSV. Use UTF-8 with comma separators.")
+            return
+        except ValueError as error:
+            st.error(str(error))
             return
     predictions = [score(record, m) for record in df[features].to_dict("records")]
     terms = pd.DataFrame([item["contributions"] for item in predictions])
@@ -265,6 +444,9 @@ def run():
             ("Flagged records", int(flags.sum())),
             ("Review share", f"{flags.mean():.1%}"),
         )
+        st.caption(
+            f"Median score {p.median():.1%}. The dashed line marks the review threshold of {m['threshold']:.1%}."
+        )
         chart(
             px.histogram(
                 x=p,
@@ -278,6 +460,15 @@ def run():
             ("Churn probability", f"{p.iloc[0]:.1%}"),
             ("Decision", "Review" if flags.iloc[0] else "Below threshold"),
         )
+        st.progress(
+            float(p.iloc[0]),
+            text=f"Review at {m['threshold']:.1%} or above. A flag suggests human review only.",
+        )
+        if i == 2:
+            st.write(
+                "Open **Explainable AI** to inspect this record’s log-odds contributions."
+            )
+            return
         st.subheader("What moved this score?")
         st.caption(
             f"Add each term to the intercept ({m['intercept']:.3f}) to recover log odds. These associations do not establish cause."
@@ -286,7 +477,7 @@ def run():
         chart(
             px.bar(
                 x=view.values,
-                y=view.index,
+                y=[LABELS[k] for k in view.index],
                 orientation="h",
                 labels={"x": "Log-odds contribution", "y": ""},
                 color=view.values > 0,
@@ -294,5 +485,10 @@ def run():
             )
         )
 
+        with st.expander("Read all nine log-odds contributions"):
+            for feature, term in view.items():
+                st.text(f"{LABELS[feature]} — {term:+.5f} log odds")
 
-run()
+
+if __name__ == "__main__":
+    run()

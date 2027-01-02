@@ -1,0 +1,10 @@
+{
+  "docs/experimental-protocol.md": "4d996bdd94071591b0fc2624d52f00c5bc07a91a5262503fcb94da4ea90ffe08",
+  "reports/holdout.json": "9889f9e69c560c156951d8981198b5060ad649ef3065087076c4908baa1a4c1a",
+  "reports/challenger.json": "e31b8bb8b2eeb37a96d3f90c8dcbad301e523c02dd26a71bafcf7eb6a4e17aee",
+  "reports/demo.json": "b70cf7b7e360fcda8a04d2d8657ebd6c003e5df287b23abf2880926c0165ebaa",
+  "data/raw/churn.csv": "90d5fb6bd1630cd4de4b4d28fcf8b4cb92a8f6ab7484605b0799d47386f7dbe1",
+  "data/splits.csv": "337e31414e356321560f1b5d7c9b43096a9010cf4245c3c2363f15e7164d8a0a",
+  "artifacts/model.json": "4099156b50740e196240d1048b21fc341d9165d0c69b069485bf1a72b3a69a10",
+  "artifacts/challenger.json": "d5165f33e4eef5da63e71f21aef4e40adb230df293db0d9d07ae6b948029b2b8"
+}
